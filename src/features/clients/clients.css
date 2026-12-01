@@ -65,6 +65,16 @@
   opacity: 0.6;
 }
 
+/*
+ * The list sections are items of the page's flex column: without min-width 0
+ * the longest unwrapped card line ("email · phone") sets their width and the
+ * page scrolls sideways at 390px (board K25).
+ */
+.clients-table,
+.clients-business-table {
+  min-width: 0;
+}
+
 .clients-table .clients-meta {
   margin-left: auto;
   font-size: 13px;
@@ -213,7 +223,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.clients-empty-row {
+.clients-empty-row,
+.clients-side .clients-empty-row {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -256,6 +267,8 @@
 }
 
 .clients-swatch-box {
+  display: inline-block;
+  flex: none;
   width: 18px;
   height: 18px;
   border: 1px solid var(--color-border);
@@ -274,6 +287,7 @@
   }
 
   .clients-link-row,
+  .clients-side .clients-link-row,
   .clients-contact {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
@@ -406,4 +420,198 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+}
+
+/* Client management: docs/design/08-manage.html. */
+.clients-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 32px;
+  margin: 0 0 8px;
+}
+
+.clients-section-head .clients-heading {
+  margin: 0;
+}
+
+.clients-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.clients-section-link {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.clients-section-link:hover {
+  color: var(--color-text);
+}
+
+.clients-contact-menu {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.clients-row-menu {
+  justify-self: end;
+}
+
+.clients-more {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.clients-more:hover {
+  background: var(--color-surface-muted);
+}
+
+.clients-dialog-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.clients-section-hint {
+  margin: -6px 0 0;
+}
+
+/* Role cards: real checkboxes (visually hidden) inside the labels; the card shows the state. */
+.clients-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.clients-role {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 40px 12px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.clients-role:hover {
+  background: var(--color-surface-muted);
+}
+
+.clients-role-on {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+.clients-role:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.clients-role-locked {
+  cursor: default;
+}
+
+.clients-role-locked:hover {
+  background: var(--color-surface);
+}
+
+.clients-role-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.clients-role-on .clients-role-icon {
+  background: var(--color-brand);
+  color: var(--color-brand-foreground);
+}
+
+.clients-role-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.clients-role-text b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.clients-role-text span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.clients-role-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.clients-role-on .clients-role-check {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-brand-foreground);
+}
+
+.clients-role-locked .clients-role-check {
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.clients-color-input input {
+  font-family: var(--cc-font-mono);
+  text-transform: uppercase;
+}
+
+@media (max-width: 639px) {
+  .clients-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clients-contact-menu {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .clients-contact-menu .clients-row-menu {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+  }
+}
+
+.clients-more-sm {
+  width: 32px;
+  height: 32px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
 }

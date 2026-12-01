@@ -25,13 +25,29 @@ export function RecordStatusPill({ status }: { status: 'ACTIVE' | 'ARCHIVED' }) 
   return <DBadge variant={status === 'ACTIVE' ? 'success' : 'default'}>{copy.recordStatus[status]}</DBadge>;
 }
 
-/** A small uppercase heading with an optional count: "BISNIS 2". */
-export function CardHeading({ title, count, first = false }: { title: string; count?: number; first?: boolean }) {
-  return (
-    <h2 className={`clients-heading${first ? '' : ' clients-heading-gap'}`}>
+/** A small uppercase heading with an optional count ("BISNIS 2") and the section's actions on the right. */
+export function CardHeading({
+  title,
+  count,
+  first = false,
+  actions,
+}: {
+  title: string;
+  count?: number;
+  first?: boolean;
+  actions?: ReactNode;
+}) {
+  const heading = (
+    <h2 className="clients-heading">
       {title}
       {count === undefined ? null : <span className="clients-muted"> {count}</span>}
     </h2>
+  );
+  return (
+    <div className={`clients-section-head${first ? '' : ' clients-heading-gap'}`}>
+      {heading}
+      {actions ? <div className="clients-section-actions">{actions}</div> : null}
+    </div>
   );
 }
 
@@ -113,18 +129,29 @@ export function BillingRows({
   );
 }
 
-export function ContactRow({ contact, brands, showBrand = true }: { contact: Contact; brands: readonly BusinessBrand[]; showBrand?: boolean }) {
+export function ContactRow({
+  contact,
+  brands,
+  showBrand = true,
+  menu,
+}: {
+  contact: Contact;
+  brands: readonly BusinessBrand[];
+  showBrand?: boolean;
+  /** The row's ⋯ menu, when the operator may manage contacts. */
+  menu?: ReactNode;
+}) {
   const copy = useClientsCopy();
   const brand = contact.brand_id ? brands.find((item) => item.id === contact.brand_id) : undefined;
   const reach = [contact.email, formatPhone(contact.phone)].filter(Boolean).join(' · ');
   return (
-    <div className="clients-row clients-contact">
+    <div className={`clients-row clients-contact${menu ? ' clients-contact-menu' : ''}`}>
       <span className="clients-two">
         <span className="clients-name">
           {contact.name}
           {contact.position ? <span className="clients-muted clients-small"> · {contact.position}</span> : null}
         </span>
-        {reach ? <span className="clients-muted clients-small">{reach}</span> : null}
+        <span className="clients-muted clients-small">{reach || copy.noReach}</span>
         {showBrand && brand ? <span className="clients-muted clients-small">{copy.brandOnly(brand.name)}</span> : null}
       </span>
       <span className="clients-flags">
@@ -132,6 +159,7 @@ export function ContactRow({ contact, brands, showBrand = true }: { contact: Con
           <DBadge key={flag}>{copy.flags[flag]}</DBadge>
         ))}
       </span>
+      {menu ? <span className="clients-row-menu">{menu}</span> : null}
     </div>
   );
 }

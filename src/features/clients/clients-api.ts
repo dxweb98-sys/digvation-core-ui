@@ -30,3 +30,44 @@ export const clientsApi = {
    */
   activeBusinessTypes: () => api.get<{ items: BusinessType[] }>('/business-types/active'),
 };
+
+const business = (clientId: string, businessId: string) => `/clients/${seg(clientId)}/businesses/${seg(businessId)}`;
+const brand = (clientId: string, brandId: string) => `/clients/${seg(clientId)}/brands/${seg(brandId)}`;
+
+/** Managing a client's businesses, legal entities, brands and contacts (docs/design/08-manage.html). */
+export const manageApi = {
+  createBusiness: (clientId: string, body: Dto<'CreateBusinessDto'>) =>
+    api.post<Dto<'BusinessMutationResponseDto'>>(`/clients/${seg(clientId)}/businesses`, body),
+  updateBusiness: (clientId: string, businessId: string, body: Dto<'UpdateBusinessDto'>) =>
+    api.patch<Dto<'BusinessMutationResponseDto'>>(business(clientId, businessId), body),
+  deleteBusiness: (clientId: string, businessId: string) =>
+    api.delete<Dto<'BusinessMutationResponseDto'>>(business(clientId, businessId)),
+
+  createLegalEntity: (clientId: string, businessId: string, body: Dto<'CreateLegalEntityDto'>) =>
+    api.post<Dto<'LegalEntityMutationResponseDto'>>(`${business(clientId, businessId)}/legal-entity`, body),
+  updateLegalEntity: (clientId: string, businessId: string, body: Dto<'UpdateLegalEntityDto'>) =>
+    api.patch<Dto<'LegalEntityMutationResponseDto'>>(`${business(clientId, businessId)}/legal-entity`, body),
+  transitionLegalEntity: (clientId: string, businessId: string, body: Dto<'LegalEntityStatusDto'>) =>
+    api.patch<Dto<'LegalEntityLifecycleResponseDto'>>(`${business(clientId, businessId)}/legal-entity/status`, body),
+
+  createBrand: (clientId: string, body: Dto<'CreateBrandDto'>) =>
+    api.post<Dto<'BrandMutationResponseDto'>>(`/clients/${seg(clientId)}/brands`, body),
+  updateBrand: (clientId: string, brandId: string, body: Dto<'UpdateBrandDto'>) =>
+    api.patch<Dto<'BrandMutationResponseDto'>>(brand(clientId, brandId), body),
+  moveBrand: (clientId: string, brandId: string, body: Dto<'MoveBrandDto'>) =>
+    api.patch<Dto<'BrandMutationResponseDto'>>(`${brand(clientId, brandId)}/placement`, body),
+  transitionBrand: (clientId: string, brandId: string, body: Dto<'BrandStatusDto'>) =>
+    api.patch<Dto<'BrandLifecycleResponseDto'>>(`${brand(clientId, brandId)}/status`, body),
+
+  createContact: (clientId: string, businessId: string, body: Dto<'CreateClientContactDto'>) =>
+    api.post<Dto<'ClientContactMutationResponseDto'>>(`${business(clientId, businessId)}/contacts`, body),
+  updateContact: (clientId: string, businessId: string, contactId: string, body: Dto<'UpdateClientContactDto'>) =>
+    api.patch<Dto<'ClientContactMutationResponseDto'>>(`${business(clientId, businessId)}/contacts/${seg(contactId)}`, body),
+  updateContactFlags: (clientId: string, businessId: string, contactId: string, body: Dto<'ClientContactFlagsDto'>) =>
+    api.patch<Dto<'ClientContactMutationResponseDto'>>(
+      `${business(clientId, businessId)}/contacts/${seg(contactId)}/flags`,
+      body,
+    ),
+  deleteContact: (clientId: string, businessId: string, contactId: string) =>
+    api.delete<Dto<'ClientContactMutationResponseDto'>>(`${business(clientId, businessId)}/contacts/${seg(contactId)}`),
+};

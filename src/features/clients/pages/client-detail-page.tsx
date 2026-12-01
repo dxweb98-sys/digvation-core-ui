@@ -1,5 +1,5 @@
 import { DAlert, DDataTable, type TableColumn } from '@digvation/ui';
-import { ChevronRight, Pencil } from 'lucide-react';
+import { ChevronRight, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { formatInstant } from '../../../shared/format/date';
@@ -17,6 +17,9 @@ import { CardHeading, ClientStatusPill, InfoCard, InfoRow } from '../components/
 import { ClientPageState } from '../components/client-page-state';
 import { ClientStatusDialog } from '../components/client-status-dialog';
 import { EditClientDialog } from '../components/edit-client-dialog';
+import { BusinessDialog } from '../components/manage/business-dialogs';
+import { useManageAccess } from '../components/manage/use-manage-access';
+import { useManageCopy } from '../manage-copy';
 import '../clients.css';
 
 /** Client detail (docs/design/07-clients.html, section B). */
@@ -37,7 +40,10 @@ function ClientDetailView({ detail }: { detail: ClientDetail }) {
   const { can } = usePermissions();
   const [editing, setEditing] = useState(false);
   const [changingStatus, setChangingStatus] = useState(false);
+  const [addingBusiness, setAddingBusiness] = useState(false);
   const { client, businesses } = detail;
+  const manageCopy = useManageCopy();
+  const { canManage } = useManageAccess(client);
   const banner = copy.banners[client.status];
   const canEdit = can(PERMISSIONS.CLIENTS_MANAGE) && client.status !== 'ARCHIVED';
   const canChangeStatus = can(PERMISSIONS.CLIENTS_LIFECYCLE_MANAGE);
@@ -115,7 +121,18 @@ function ClientDetailView({ detail }: { detail: ClientDetail }) {
       ) : null}
       <div className="clients-grid">
         <div className="clients-main">
-          <CardHeading title={copy.businesses} count={businesses.length} first />
+          <CardHeading
+            title={copy.businesses}
+            count={businesses.length}
+            first
+            actions={
+              canManage ? (
+                <AppAction tone="secondary" size="sm" icon={Plus} onClick={() => setAddingBusiness(true)}>
+                  {manageCopy.business.add}
+                </AppAction>
+              ) : null
+            }
+          />
           <section className="clients-business-table app-table-caps" aria-label={copy.businesses}>
             <DDataTable
               columns={columns}
@@ -139,6 +156,12 @@ function ClientDetailView({ detail }: { detail: ClientDetail }) {
 
       <EditClientDialog client={editing ? client : null} onClose={() => setEditing(false)} />
       <ClientStatusDialog client={changingStatus ? client : null} onClose={() => setChangingStatus(false)} />
+      <BusinessDialog
+        open={addingBusiness}
+        onClose={() => setAddingBusiness(false)}
+        clientId={client.id}
+        clientName={client.full_name ?? client.code}
+      />
     </Page>
   );
 }

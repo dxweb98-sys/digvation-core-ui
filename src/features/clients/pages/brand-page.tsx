@@ -1,4 +1,9 @@
+import { DAlert } from '@digvation/ui';
+import { Archive, ArchiveRestore, MoreHorizontal, MoveRight, Pencil } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { AppAction } from '../../../shared/ui/app-action';
+import { AppMenu, AppMenuItem } from '../../../shared/ui/app-menu';
 import { Page, PageHeader } from '../../../shared/ui/page';
 import { useRecordTrail } from '../../../shared/ui/record-trail';
 import type { BrandDetail, ClientDetail } from '../clients-api';
@@ -17,6 +22,9 @@ import {
   RecordStatusPill,
 } from '../components/client-parts';
 import { ClientPageState } from '../components/client-page-state';
+import { BrandDialog, BrandStatusDialog, MoveBrandDialog } from '../components/manage/brand-dialogs';
+import { useManageAccess } from '../components/manage/use-manage-access';
+import { useManageCopy } from '../manage-copy';
 import '../clients.css';
 
 /**
@@ -53,6 +61,16 @@ function BrandView({ brand, detail }: { brand: BrandDetail; detail: ClientDetail
   const business = detail.businesses.find((item) => item.id === brand.business_id);
   const contacts = (business?.contacts ?? []).filter((contact) => contact.brand_id === brand.id);
   const colors = [brand.primary_color, brand.secondary_color].filter((color): color is string => Boolean(color));
+  const manage = useManageCopy();
+  const { canManage, canLifecycle } = useManageAccess(detail.client);
+  const [open, setOpen] = useState<'edit' | 'move' | 'status' | null>(null);
+  const moreRef = useRef<HTMLButtonElement | null>(null);
+  // Dialogs opened from the ⋯ menu give focus back to its button.
+  const closeFromMenu = () => {
+    setOpen(null);
+    requestAnimationFrame(() => moreRef.current?.focus());
+  };
+  const archived = brand.status === 'ARCHIVED';
 
   return (
     <Page>
@@ -68,7 +86,56 @@ function BrandView({ brand, detail }: { brand: BrandDetail; detail: ClientDetail
             </Link>
           </span>
         }
+        actions={
+          canManage || canLifecycle ? (
+            <>
+              {canManage ? (
+                <AppAction tone="secondary" icon={Pencil} onClick={() => setOpen('edit')}>
+                  {manage.brand.edit}
+                </AppAction>
+              ) : null}
+              <AppMenu
+                label={manage.moreBrand}
+                trigger={({ open: menuOpen, ref }) => (
+                  <button
+                    ref={(node) => {
+                      ref(node);
+                      moreRef.current = node;
+                    }}
+                    type="button"
+                    className="clients-more"
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    aria-label={manage.moreBrand}
+                  >
+                    <MoreHorizontal size={16} aria-hidden="true" />
+                  </button>
+                )}
+              >
+                {canManage ? (
+                  <AppMenuItem icon={<MoveRight size={16} aria-hidden="true" />} onSelect={() => setOpen('move')}>
+                    {manage.brand.move}
+                  </AppMenuItem>
+                ) : null}
+                {canLifecycle ? (
+                  <AppMenuItem
+                    danger={!archived}
+                    icon={archived ? <ArchiveRestore size={16} aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />}
+                    onSelect={() => setOpen('status')}
+                  >
+                    {archived ? manage.brand.reactivate : manage.brand.archive}
+                  </AppMenuItem>
+                ) : null}
+              </AppMenu>
+            </>
+          ) : null
+        }
       />
+      {archived ? (
+        <DAlert variant="info" title={manage.brand.archivedBanner[0]} className="clients-banner">
+          {manage.brand.archivedBanner[1]}
+        </DAlert>
+      ) : null}
       <div className="clients-grid">
         <div className="clients-main">
           <section>
@@ -102,7 +169,19 @@ function BrandView({ brand, detail }: { brand: BrandDetail; detail: ClientDetail
             </InfoCard>
           </section>
           <section>
-            <CardHeading title={copy.brandContacts} count={contacts.length} first />
+            {/* One entry point per action: contacts are added and edited on the business page. */}
+            <CardHeading
+              title={copy.brandContacts}
+              count={contacts.length}
+              first
+              actions={
+                canManage ? (
+                  <Link to={clientPaths.business(brand.client_id, brand.business.id)} className="clients-section-link">
+                    {manage.brand.manageContacts}
+                  </Link>
+                ) : null
+              }
+            />
             <InfoCard label={copy.brandContacts}>
               {contacts.length ? (
                 contacts.map((contact) => (
@@ -125,6 +204,18 @@ function BrandView({ brand, detail }: { brand: BrandDetail; detail: ClientDetail
           <p className="clients-muted clients-small clients-note">{copy.brandNote}</p>
         </aside>
       </div>
+
+      {business ? (
+        <BrandDialog open={open === 'edit'} onClose={() => setOpen(null)} clientId={brand.client_id} business={business} brand={brand} />
+      ) : null}
+      <MoveBrandDialog
+        open={open === 'move'}
+        onClose={closeFromMenu}
+        clientId={brand.client_id}
+        brand={brand}
+        businesses={detail.businesses}
+      />
+      <BrandStatusDialog open={open === 'status'} onClose={closeFromMenu} clientId={brand.client_id} brand={brand} />
     </Page>
   );
 }

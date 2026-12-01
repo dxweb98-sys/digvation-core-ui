@@ -131,7 +131,7 @@ describe('register client', () => {
     const dialog = await openRegister();
     await fillClient(dialog, 'TEST Tanpa Brand');
     fireEvent.click(dialog.getByLabelText('Tambahkan brand pertama sekarang'));
-    expect(dialog.getByText('Brand bisa ditambahkan nanti dari halaman klien.')).toBeInTheDocument();
+    expect(dialog.getByText('Brand bisa ditambahkan nanti dari halaman bisnis.')).toBeInTheDocument();
     expect(dialog.queryByLabelText('Nama brand')).not.toBeInTheDocument();
     submitRegister(dialog);
     await waitFor(() => expect(writes(calls)).toHaveLength(1));
@@ -162,8 +162,8 @@ describe('register client', () => {
     fireEvent.change(dialog.getByLabelText('Alias bisnis'), { target: { value: 'NO SPACE' } });
     submitRegister(dialog);
 
-    expect(await dialog.findByText('Format email belum benar.')).toBeInTheDocument();
-    expect(dialog.getByText('Nomor telepon belum benar. Gunakan 08…, 62…, atau +62….')).toBeInTheDocument();
+    expect(await dialog.findByText('Email belum benar. Contoh: nama@perusahaan.com')).toBeInTheDocument();
+    expect(dialog.getByText('Nomor telepon belum benar. Contoh: 0812 3456 7890.')).toBeInTheDocument();
     expect(dialog.getByText('Hanya huruf besar, angka, dan tanda hubung, maksimal 20.')).toBeInTheDocument();
     expect(dialog.getByText('Pilih jenis usaha.')).toBeInTheDocument();
     expect(dialog.getAllByText('Wajib diisi.')).toHaveLength(2);
@@ -172,13 +172,13 @@ describe('register client', () => {
   });
 
   it.each([
-    ['the alias', () => failure(409, 'BUSINESS_ALIAS_CONFLICT'), 'Alias bisnis', 'Alias ini sudah dipakai klien lain.'],
-    ['the brand name', () => failure(409, 'BRAND_NAME_CONFLICT'), 'Nama brand', 'Nama brand ini sudah dipakai di klien ini.'],
+    ['the alias', () => failure(409, 'BUSINESS_ALIAS_CONFLICT'), 'Alias bisnis', 'Alias ini sudah dipakai klien lain. Pilih alias lain.'],
+    ['the brand name', () => failure(409, 'BRAND_NAME_CONFLICT'), 'Nama brand', 'Klien ini sudah punya brand dengan nama yang sama.'],
     [
       'the phone',
       () => failure(400, 'VALIDATION_ERROR', [{ field: 'phone', reason: 'phone_format', message: 'Use 08…' }]),
       'Telepon',
-      'Nomor telepon belum benar. Gunakan 08…, 62…, atau +62….',
+      'Nomor telepon belum benar. Contoh: 0812 3456 7890.',
     ],
   ])('shows a refusal of %s under its field', async (_, answer, label, message) => {
     serve({ write: answer });
@@ -228,7 +228,7 @@ describe('edit client', () => {
     const dialog = within(await screen.findByRole('dialog'));
     fireEvent.change(dialog.getByLabelText('Telepon'), { target: { value: '' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Simpan' }));
-    expect(await dialog.findByText('Nomor telepon tidak bisa dikosongkan.')).toBeInTheDocument();
+    expect(await dialog.findByText('Telepon wajib diisi.')).toBeInTheDocument();
     expect(writes(calls)).toHaveLength(0);
   });
 });
@@ -284,7 +284,7 @@ describe('change status', () => {
     fireEvent.click(dialog.getByRole('radio', { name: /^Tangguhkan/ }));
     fireEvent.change(dialog.getByLabelText('Alasan'), { target: { value: 'Pembayaran belum diterima.' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Tangguhkan' }));
-    expect(await dialog.findByText('Status klien sudah berubah')).toBeInTheDocument();
-    expect(dialog.getByText('Muat ulang halaman untuk melihat status terbaru.')).toBeInTheDocument();
+    expect(await dialog.findByText('Status klien sudah berubah sejak halaman dibuka')).toBeInTheDocument();
+    expect(dialog.getByText('Muat ulang halaman, lalu coba lagi.')).toBeInTheDocument();
   });
 });

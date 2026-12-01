@@ -162,6 +162,7 @@ function ClientStatusForm({ client, open, onClose }: { client: Client; open: boo
             ) : undefined
           }
           rows={3}
+          placeholder={text.reasonPlaceholder}
           maxLength={REASON_MAX}
           value={reason}
           onChange={(value) => setReason(value)}

@@ -204,16 +204,16 @@ describe('business page', () => {
     const billing = within(main().getByRole('region', { name: 'Penagihan' }));
     expect(billing.getByText('alias bisnis')).toBeInTheDocument();
     expect(billing.getByText('dari data klien')).toBeInTheDocument();
-    expect(billing.getByText('kontak penagihan bisnis')).toBeInTheDocument();
+    expect(billing.getByText('penerima tagihan bisnis')).toBeInTheDocument();
     expect(billing.getByText('admin@nova-salon.invalid · 0812 0000 0003')).toBeInTheDocument();
     expect(billing.getByText('dari kontak')).toBeInTheDocument();
 
-    expect(main().getByText('Belum ada badan hukum. Tagihan memakai alias bisnis.')).toBeInTheDocument();
+    expect(main().getByText('Belum ada badan hukum. Tagihan diterbitkan atas nama alias bisnis.')).toBeInTheDocument();
     expect(main().getByText('Memakai alamat klien')).toBeInTheDocument();
     expect(main().getByText('Memakai email klien')).toBeInTheDocument();
     expect(main().getByText('Memakai telepon klien')).toBeInTheDocument();
     const contacts = within(main().getByRole('region', { name: 'Kontak' }));
-    for (const flag of ['Utama', 'Penagihan', 'PIC']) expect(contacts.getByText(flag)).toBeInTheDocument();
+    for (const flag of ['Utama', 'Tagihan', 'PIC']) expect(contacts.getByText(flag)).toBeInTheDocument();
     // No extra request: only the client detail.
     expect(calls.filter((call) => /\/clients\/cln-2\//.test(new URL(call.url).pathname))).toHaveLength(0);
   });
@@ -236,7 +236,7 @@ describe('business page', () => {
     renderPages('/clients/cln-1/businesses/biz-1');
     const billing = within(await main().findByRole('region', { name: 'Penagihan' }));
     expect(billing.getAllByText('dari badan hukum')).toHaveLength(2);
-    expect(main().getByText('Belum ada kontak. Email dan telepon klien yang dipakai.')).toBeInTheDocument();
+    expect(main().getByText('Belum ada kontak. Yang dipakai email dan telepon bisnis, atau klien kalau kosong.')).toBeInTheDocument();
   });
 
   it('says when the business is not part of the client', async () => {
@@ -261,7 +261,7 @@ describe('brand page', () => {
 
     const billing = within(main().getByRole('region', { name: 'Penagihan brand ini' }));
     // The brand answer resolves recipients from CORE; here they are the brand-only billing contact.
-    expect(billing.queryByText('kontak penagihan khusus brand ini')).not.toBeInTheDocument();
+    expect(billing.queryByText('penerima tagihan khusus brand ini')).not.toBeInTheDocument();
     expect(main().getByText('Rudi Hartono')).toBeInTheDocument();
     expect(main().queryByText('Khusus brand Nova Barber')).not.toBeInTheDocument();
   });
@@ -282,7 +282,7 @@ describe('brand page', () => {
     renderPages('/clients/cln-2/brands/brd-barber');
     const billing = within(await main().findByRole('region', { name: 'Penagihan brand ini' }));
     expect(billing.getByText('rudi@nova-salon.invalid')).toBeInTheDocument();
-    expect(billing.getByText('kontak penagihan khusus brand ini')).toBeInTheDocument();
+    expect(billing.getByText('penerima tagihan khusus brand ini')).toBeInTheDocument();
   });
 
   it('shows a master business type, two colours and no brand-only contacts', async () => {
@@ -292,7 +292,7 @@ describe('brand page', () => {
     expect(profile.getByText('Water Treatment')).toBeInTheDocument();
     expect(profile.getByText('#0E5FA8')).toBeInTheDocument();
     expect(profile.getByText('#7CC4F2')).toBeInTheDocument();
-    expect(main().getByText('Tidak ada kontak khusus. Memakai kontak bisnis.')).toBeInTheDocument();
+    expect(main().getByText('Belum ada kontak khusus brand ini. Yang dipakai kontak bisnisnya.')).toBeInTheDocument();
     expect(main().getByText('dari data klien')).toBeInTheDocument();
     for (const link of main().getAllByRole('link', { name: 'POSEIDON' })) expect(link).toHaveAttribute('href', '/clients/cln-1/businesses/biz-1');
   });
