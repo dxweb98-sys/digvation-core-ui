@@ -1,5 +1,6 @@
-import { isApiError } from '../../shared/api/api-error';
-import { useDisplayLocale } from '../../shared/format/locale';
+import { isApiError } from '../api/api-error';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
 
 /** Copy of docs/design/01-login.html ("Teks ID / EN"), word for word. */
 const id = {
@@ -22,7 +23,7 @@ const id = {
   signingIn: 'Memeriksa…',
   identifierEmpty: 'Isi email atau username.',
   passwordEmpty: 'Isi kata sandi.',
-  loginFoot: 'Akun dibuat lewat undangan. Belum punya akun? Minta admin mengundang Anda.',
+  loginFoot: 'Akun hanya dibuat dari undangan. Belum punya akun? Minta admin mengundang Anda.',
 
   forgotTitle: 'Atur ulang kata sandi',
   forgotLead: 'Masukkan email akun Anda. Kami kirim kode 6 digit untuk membuat kata sandi baru.',
@@ -31,7 +32,7 @@ const id = {
   sendingCode: 'Mengirim…',
   backToSignIn: 'Kembali ke halaman masuk',
   emailEmpty: 'Isi email.',
-  emailInvalid: 'Format email belum benar.',
+  emailInvalid: 'Email belum benar. Contoh: nama@perusahaan.com',
 
   resetTitle: 'Buat kata sandi baru',
   resetLead: (email: string) => ['Jika ', email, ' terdaftar, kode 6 digit sudah dikirim ke email tersebut.'],
@@ -45,7 +46,7 @@ const id = {
   newPasswordHint: 'Minimal 12 karakter.',
   repeatPassword: 'Ulangi kata sandi baru',
   savePassword: 'Simpan kata sandi baru',
-  savingPassword: 'Menyimpan…',
+  savingPassword: COMMON_COPY['id-ID'].saving,
   changeEmail: 'Ganti email',
   codeEmpty: 'Isi 6 digit kode dari email.',
   passwordShort: 'Kata sandi baru minimal 12 karakter.',
@@ -56,7 +57,7 @@ const id = {
   alerts: {
     invalidLogin: ['Tidak bisa masuk', 'Email, username, atau kata sandi tidak cocok. Periksa lagi, lalu coba sekali lagi.'],
     tooMany: ['Terlalu banyak percobaan', 'Tunggu beberapa menit, lalu coba lagi.'],
-    sendFailed: ['Kode belum bisa dikirim', 'Layanan email sedang bermasalah. Coba lagi beberapa saat lagi.'],
+    sendFailed: ['Kode belum bisa dikirim', 'Layanan email sedang bermasalah. Coba lagi dalam beberapa menit.'],
     codeInvalid: ['Kode tidak bisa dipakai', 'Kode salah atau sudah kedaluwarsa. Periksa lagi, atau minta kode baru.'],
     // Added state, pending product-owner confirmation: network failure or unexpected 5xx.
     unreachable: ['Tidak bisa terhubung ke CORE', 'Periksa koneksi, lalu coba lagi.'],
@@ -88,7 +89,7 @@ const en: SignInCopy = {
   signingIn: 'Checking…',
   identifierEmpty: 'Enter your email or username.',
   passwordEmpty: 'Enter your password.',
-  loginFoot: 'Accounts are created by invitation. No account yet? Ask an admin to invite you.',
+  loginFoot: 'Accounts are created only by invitation. No account yet? Ask an admin to invite you.',
 
   forgotTitle: 'Reset your password',
   forgotLead: 'Enter your account email. We’ll send a 6-digit code so you can set a new password.',
@@ -97,7 +98,7 @@ const en: SignInCopy = {
   sendingCode: 'Sending…',
   backToSignIn: 'Back to sign in',
   emailEmpty: 'Enter your email.',
-  emailInvalid: 'That email doesn’t look right.',
+  emailInvalid: 'That email doesn’t look right. For example: name@company.com',
 
   resetTitle: 'Set a new password',
   resetLead: (email: string) => ['If ', email, ' is registered, a 6-digit code has been sent to it.'],
@@ -111,7 +112,7 @@ const en: SignInCopy = {
   newPasswordHint: 'At least 12 characters.',
   repeatPassword: 'Repeat new password',
   savePassword: 'Save new password',
-  savingPassword: 'Saving…',
+  savingPassword: COMMON_COPY['en-US'].saving,
   changeEmail: 'Use a different email',
   codeEmpty: 'Enter the 6-digit code from the email.',
   passwordShort: 'The new password needs at least 12 characters.',
@@ -121,7 +122,7 @@ const en: SignInCopy = {
   alerts: {
     invalidLogin: ['Couldn’t sign in', 'The email, username, or password doesn’t match. Check them and try again.'],
     tooMany: ['Too many attempts', 'Wait a few minutes, then try again.'],
-    sendFailed: ['Couldn’t send the code', 'The email service is having trouble. Try again in a moment.'],
+    sendFailed: ['Couldn’t send the code', 'The email service is having trouble. Try again in a few minutes.'],
     codeInvalid: ['Code can’t be used', 'The code is wrong or has expired. Check it, or request a new code.'],
     unreachable: ['Can’t reach CORE', 'Check your connection, then try again.'],
     codeResent: ['New code sent', 'Use the newest code; the previous one no longer works.'],

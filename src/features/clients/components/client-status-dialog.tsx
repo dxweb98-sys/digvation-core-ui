@@ -7,7 +7,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppTextarea } from '../../../shared/ui/form-fields';
 import { clientsApi, type Client, type ClientStatus } from '../clients-api';
 import { CLIENT_TRANSITIONS } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { clientKeys } from '../clients-queries';
 import { ClientStatusPill } from './client-parts';
 

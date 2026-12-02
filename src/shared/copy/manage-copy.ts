@@ -1,5 +1,6 @@
-import { useDisplayLocale } from '../../shared/format/locale';
-import type { ContactFlag } from './client-rules';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
+import type { ContactFlag } from '../../features/clients/client-rules';
 
 type Pair = [string, string];
 
@@ -9,11 +10,10 @@ type Pair = [string, string];
  * catalog and are marked so.
  */
 const id = {
-  cancel: 'Batal', // shared catalog
+  cancel: COMMON_COPY['id-ID'].cancel,
   save: 'Simpan', // cl.save
-  saving: 'Menyimpan…', // shared catalog
-  // The shared "(opsional)" tag.
-  optional: (label: string) => `${label} (opsional)`,
+  saving: COMMON_COPY['id-ID'].saving,
+  optional: COMMON_COPY['id-ID'].optional,
   required: 'Wajib diisi.', // cl.err.req
   emailInvalid: 'Email belum benar. Contoh: nama@perusahaan.com', // cl.err.email
   phoneInvalid: 'Nomor telepon belum benar. Contoh: 0812 3456 7890.', // cl.err.phone
@@ -161,10 +161,10 @@ const id = {
 export type ManageCopy = typeof id;
 
 const en: ManageCopy = {
-  cancel: 'Cancel',
+  cancel: COMMON_COPY['en-US'].cancel,
   save: 'Save',
-  saving: 'Saving…',
-  optional: (label) => `${label} (optional)`,
+  saving: COMMON_COPY['en-US'].saving,
+  optional: COMMON_COPY['en-US'].optional,
   required: 'Required.',
   emailInvalid: 'That email doesn’t look right. For example: name@company.com',
   phoneInvalid: 'That phone number doesn’t look right. For example: 0812 3456 7890.',

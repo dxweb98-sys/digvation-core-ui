@@ -5,7 +5,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput } from '../../../shared/ui/form-fields';
 import { BackIcon, SignInAlert, SignInLayout } from '../components/sign-in-layout';
 import { EMAIL_PATTERN, FORGOT_ERRORS, RESET_ROUTES, getResetChallenge, requestResetCode } from '../reset-challenge';
-import { authAlertKey, useSignInCopy, type AlertKey } from '../sign-in-copy';
+import { authAlertKey, useSignInCopy, type AlertKey } from '../../../shared/copy/sign-in-copy';
 
 /** Step B: the account email. */
 export function PasswordResetPage() {

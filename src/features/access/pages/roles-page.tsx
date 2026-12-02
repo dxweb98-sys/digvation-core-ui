@@ -13,7 +13,7 @@ import { accessApi, type Role } from '../access-api';
 import { accessKeys, usePermissionCatalog, useRoles } from '../access-queries';
 import { CreateRoleDialog, EditRoleDialog, RolePermissionsDialog } from '../components/role-dialogs';
 import { ALL_PERMISSIONS, customRoleLock, permissionsLock } from '../role-rules';
-import { useRolesCopy } from '../roles-copy';
+import { useRolesCopy } from '../../../shared/copy/roles-copy';
 import './roles-page.css';
 
 type StatusFilter = 'ALL' | 'active' | 'inactive';

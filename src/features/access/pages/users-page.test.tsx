@@ -172,13 +172,13 @@ describe('deactivate and reactivate', () => {
       onWrite: () => envelope({ id: 'user-4', is_active: true }),
     });
     renderApp(<UsersPage />);
-    const dialog = await openDialog('Andi Setiawan', /Aktifkan kembali/);
+    const dialog = await openDialog('Andi Setiawan', /Aktifkan lagi/);
     const listLoads = calls.filter((call) => call.url.includes('/users?')).length;
 
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Alasan' }), { target: { value: 'Back on duty' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Aktifkan kembali' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aktifkan lagi' }));
 
-    expect(await screen.findByText('Andi Setiawan diaktifkan kembali.')).toBeInTheDocument();
+    expect(await screen.findByText('Andi Setiawan diaktifkan lagi.')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const write = calls.find((call) => call.method === 'PATCH');
     expect(write?.url).toContain('/users/user-4/status');

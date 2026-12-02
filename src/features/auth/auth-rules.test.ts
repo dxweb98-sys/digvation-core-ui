@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../shared/api/api-error';
 import { invitationToken } from './invitation-token';
-import { authAlertKey } from './sign-in-copy';
+import { authAlertKey } from '../../shared/copy/sign-in-copy';
 
 describe('auth form rules', () => {
   it('reads the invitation token from the fragment, falling back to the query', () => {

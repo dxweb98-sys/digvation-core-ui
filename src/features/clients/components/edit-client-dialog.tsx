@@ -10,7 +10,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput, AppTextarea, focusFirstInvalid } from '../../../shared/ui/form-fields';
 import { clientsApi, type Client } from '../clients-api';
 import { EMAIL } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { clientKeys } from '../clients-queries';
 
 type Field = 'name' | 'email' | 'phone' | 'address';

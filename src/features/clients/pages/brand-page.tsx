@@ -9,7 +9,7 @@ import { useRecordTrail } from '../../../shared/ui/record-trail';
 import type { BrandDetail, ClientDetail } from '../clients-api';
 import { clientPaths } from '../client-paths';
 import { billsBrandContacts, businessTypeOf } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { useBrand, useClient } from '../clients-queries';
 import {
   BillingRows,
@@ -24,7 +24,7 @@ import {
 import { ClientPageState } from '../components/client-page-state';
 import { BrandDialog, BrandStatusDialog, MoveBrandDialog } from '../components/manage/brand-dialogs';
 import { useManageAccess } from '../components/manage/use-manage-access';
-import { useManageCopy } from '../manage-copy';
+import { useManageCopy } from '../../../shared/copy/manage-copy';
 import '../clients.css';
 
 /**

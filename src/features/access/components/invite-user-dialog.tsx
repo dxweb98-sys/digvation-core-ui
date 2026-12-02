@@ -8,7 +8,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput } from '../../../shared/ui/form-fields';
 import { accessApi } from '../access-api';
 import { accessKeys } from '../access-queries';
-import { useInvitationsCopy } from '../invitations-copy';
+import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
 // Shares the dialog form and footer layout of the users page status dialog.
 import '../pages/users-page.css';
 

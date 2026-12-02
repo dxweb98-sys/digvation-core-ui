@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { envelope, failure, mockFetch, type RecordedCall } from '../../../test/fetch-mock';
 import { renderApp } from '../../../test/render-app';
 import { chooseFilter } from '../../../test/table';
-import { useInvitationsCopy } from '../invitations-copy';
+import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
 import { validityText } from '../invitation-rules';
 import { InvitationsPage } from './invitations-page';
 

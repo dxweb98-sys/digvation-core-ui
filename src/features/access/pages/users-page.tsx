@@ -18,7 +18,7 @@ import { ChangeRolesDialog } from '../components/change-roles-dialog';
 import { InviteUserDialog } from '../components/invite-user-dialog';
 import { UserStatusDialog } from '../components/user-status-dialog';
 import { changeRolesBlock, deactivateBlock } from '../user-rules';
-import { useUsersCopy } from '../users-copy';
+import { useUsersCopy } from '../../../shared/copy/users-copy';
 import './users-page.css';
 
 const initials = (name: string) =>

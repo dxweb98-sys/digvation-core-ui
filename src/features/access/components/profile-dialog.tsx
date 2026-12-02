@@ -10,8 +10,8 @@ import type { AuthUser } from '../../auth/auth-context';
 import { useAuth } from '../../auth/use-auth';
 import { accessApi } from '../access-api';
 import { useMyRoleNames } from '../access-queries';
-import { useInvitationsCopy } from '../invitations-copy';
-import { useProfileCopy } from '../profile-copy';
+import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
+import { useProfileCopy } from '../../../shared/copy/profile-copy';
 import './profile-dialog.css';
 
 type Tab = 'profile' | 'password';

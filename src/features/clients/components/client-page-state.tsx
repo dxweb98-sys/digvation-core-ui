@@ -7,7 +7,7 @@ import { ContentSkeleton } from '../../../shared/ui/content-skeleton';
 import { Page } from '../../../shared/ui/page';
 import { StateBlock } from '../../../shared/ui/state-block';
 import { clientPaths } from '../client-paths';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 
 type Pair = [string, string];
 

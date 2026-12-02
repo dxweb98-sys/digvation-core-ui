@@ -239,7 +239,7 @@ describe('password tab', () => {
 
     await fill(dialog, '', 'short');
     expect(await dialog.findByText('Isi kata sandi saat ini.')).toBeInTheDocument();
-    expect(dialog.getByText('Kata sandi minimal 12 karakter.')).toBeInTheDocument();
+    expect(dialog.getByText('Kata sandi baru minimal 12 karakter.')).toBeInTheDocument();
     await waitFor(() => expect(dialog.getByLabelText('Kata sandi saat ini')).toHaveFocus());
 
     await fill(dialog, 'same-password-1', 'same-password-1');

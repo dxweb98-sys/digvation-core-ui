@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { formatPhone } from '../../../shared/format/phone';
 import type { BillTo, BusinessBrand, ClientStatus, Contact, Recipients, ResolvedContact } from '../clients-api';
 import { businessTypeOf, contactFlags } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 
 const STATUS_VARIANTS: Record<ClientStatus, BadgeVariant> = {
   DRAFT: 'default',

@@ -1,6 +1,6 @@
 import { formatInstant } from '../../shared/format/date';
 import type { Invitation } from './access-api';
-import type { InvitationsCopy } from './invitations-copy';
+import type { InvitationsCopy } from '../../shared/copy/invitations-copy';
 
 const HOUR = 3_600_000;
 

@@ -10,7 +10,7 @@ import { useRecordTrail } from '../../../shared/ui/record-trail';
 import { closeAndRefocus } from '../../../shared/ui/row-actions-focus';
 import type { Business, ClientDetail, Contact } from '../clients-api';
 import { clientPaths } from '../client-paths';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { useClient } from '../clients-queries';
 import {
   BillingRows,
@@ -29,7 +29,7 @@ import { BusinessDialog, DeleteBusinessDialog } from '../components/manage/busin
 import { ContactDialog, DeleteContactDialog } from '../components/manage/contact-dialogs';
 import { LegalEntityDialog, LegalEntityStatusDialog } from '../components/manage/legal-entity-dialogs';
 import { useManageAccess } from '../components/manage/use-manage-access';
-import { useManageCopy } from '../manage-copy';
+import { useManageCopy } from '../../../shared/copy/manage-copy';
 import '../clients.css';
 
 /**

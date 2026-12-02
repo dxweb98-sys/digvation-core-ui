@@ -1,5 +1,6 @@
-import { useDisplayLocale } from '../../shared/format/locale';
-import type { PermissionGroupKey } from './role-rules';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
+import type { PermissionGroupKey } from '../../features/access/role-rules';
 
 /** Roles page copy of docs/design/04-roles.html (sections A–F, permission labels and EN tables). */
 const id = {
@@ -21,13 +22,13 @@ const id = {
   allPermissions: 'Semua izin',
   ofCatalog: (n: number, m: number) => `${n} dari ${m}`,
   loadFailed: ['Daftar role belum bisa dimuat', 'Periksa koneksi ke CORE, lalu coba lagi.'] as [string, string],
-  retry: 'Coba lagi',
+  retry: COMMON_COPY['id-ID'].retry,
 
   actionsFor: (name: string) => `Aksi untuk role ${name}`,
   setPermissions: 'Atur izin',
   editDetails: 'Ubah nama dan deskripsi',
   deactivate: 'Nonaktifkan role',
-  reactivate: 'Aktifkan kembali',
+  reactivate: 'Aktifkan lagi',
   locks: {
     superAdminAlways: 'Super Admin selalu punya semua izin',
     systemOnlySuperAdmin: 'Hanya Super Admin yang bisa mengubah izin role sistem',
@@ -69,7 +70,7 @@ const id = {
   chosenCount: (n: number, m: number) => `${n} dari ${m} izin dipilih`,
   appliesNext: (n: number) =>
     n > 0
-      ? `Perubahan berlaku pada permintaan berikutnya untuk ${n} pengguna. Mereka tidak perlu masuk ulang.`
+      ? `Perubahan langsung berlaku untuk ${n} pengguna. Mereka tidak perlu masuk ulang.`
       : 'Perubahan berlaku untuk pengguna yang nanti diberi role ini.',
   savePermissions: 'Simpan izin',
   permissionsSaved: (name: string) => `Izin role ${name} diperbarui.`,
@@ -85,12 +86,12 @@ const id = {
   namePlaceholder: 'Contoh: Operasional klien',
   slug: 'Slug',
   slugHint: 'Huruf besar dan garis bawah. Tidak bisa diubah setelah role dibuat.',
-  descriptionField: 'Deskripsi (opsional)',
+  descriptionField: COMMON_COPY['id-ID'].optional('Deskripsi'),
   descriptionPlaceholder: 'Untuk apa role ini dipakai',
-  initialPermissions: 'Izin awal (opsional)',
+  initialPermissions: COMMON_COPY['id-ID'].optional('Izin awal'),
   noPermissionManage: [
     'Izin diatur nanti',
-    'Anda tidak punya izin untuk mengatur izin role. Role dibuat tanpa izin; pengguna yang berhak bisa mengaturnya nanti.',
+    'Anda tidak punya izin untuk mengatur izin role. Role dibuat tanpa izin. Pengguna yang boleh mengatur izin role bisa menambahkannya nanti.',
   ] as [string, string],
   nameEmpty: 'Isi nama role.',
   slugEmpty: 'Isi slug.',
@@ -105,14 +106,14 @@ const id = {
   deactivateTitle: (name: string) => `Nonaktifkan role ${name}?`,
   deactivateMessage: (n: number) =>
     n > 0
-      ? `${n} pengguna memakai role ini. Mereka berhenti mendapat izin dari role ini pada permintaan berikutnya. Role tetap tersimpan untuk riwayat dan bisa diaktifkan kembali.`
+      ? `${n} pengguna memakai role ini. Mereka langsung berhenti mendapat izin dari role ini. Role tetap tersimpan untuk riwayat dan bisa diaktifkan lagi.`
       : 'Belum ada pengguna yang memakai role ini. Role tetap tersimpan untuk riwayat dan bisa diaktifkan kembali.',
-  reactivateTitle: (name: string) => `Aktifkan kembali role ${name}?`,
-  reactivateMessage: 'Pengguna yang memakai role ini kembali mendapat izinnya pada permintaan berikutnya.',
+  reactivateTitle: (name: string) => `Aktifkan lagi role ${name}?`,
+  reactivateMessage: 'Pengguna yang memakai role ini langsung mendapat izinnya lagi.',
   deactivated: (name: string) => `Role ${name} dinonaktifkan.`,
-  reactivated: (name: string) => `Role ${name} diaktifkan kembali.`,
-  cancel: 'Batal',
-  saving: 'Menyimpan…',
+  reactivated: (name: string) => `Role ${name} diaktifkan lagi.`,
+  cancel: COMMON_COPY['id-ID'].cancel,
+  saving: COMMON_COPY['id-ID'].saving,
 };
 
 export type RolesCopy = typeof id;
@@ -134,7 +135,7 @@ const en: RolesCopy = {
   allPermissions: 'All permissions',
   ofCatalog: (n, m) => `${n} of ${m}`,
   loadFailed: ['Couldn’t load roles', 'Check the connection to CORE, then try again.'],
-  retry: 'Try again',
+  retry: COMMON_COPY['en-US'].retry,
 
   actionsFor: (name) => `Actions for role ${name}`,
   setPermissions: 'Set permissions',
@@ -176,7 +177,7 @@ const en: RolesCopy = {
   chosenCount: (n, m) => `${n} of ${m} permissions chosen`,
   appliesNext: (n) =>
     n > 0
-      ? `Changes apply on the next request for ${n} users. They don’t need to sign in again.`
+      ? `Changes apply right away for ${n} users. They don’t need to sign in again.`
       : 'Changes apply to users who get this role later.',
   savePermissions: 'Save permissions',
   permissionsSaved: (name) => `Permissions of ${name} updated.`,
@@ -192,12 +193,12 @@ const en: RolesCopy = {
   namePlaceholder: 'For example: Client operations',
   slug: 'Slug',
   slugHint: 'Capital letters and underscores. Can’t be changed after the role is created.',
-  descriptionField: 'Description (optional)',
+  descriptionField: COMMON_COPY['en-US'].optional('Description'),
   descriptionPlaceholder: 'What this role is for',
-  initialPermissions: 'Initial permissions (optional)',
+  initialPermissions: COMMON_COPY['en-US'].optional('Initial permissions'),
   noPermissionManage: [
     'Permissions come later',
-    'You can’t set role permissions. The role is created without permissions; someone with the right can set them later.',
+    'You can’t set role permissions. The role is created without permissions. Someone who can set role permissions can add them later.',
   ],
   nameEmpty: 'Enter a role name.',
   slugEmpty: 'Enter a slug.',
@@ -212,14 +213,14 @@ const en: RolesCopy = {
   deactivateTitle: (name) => `Deactivate role ${name}?`,
   deactivateMessage: (n) =>
     n > 0
-      ? `${n} users have this role. They stop receiving its permissions on the next request. The role is kept for history and can be reactivated.`
+      ? `${n} users have this role. They stop receiving its permissions right away. The role is kept for history and can be reactivated.`
       : 'No user has this role yet. The role is kept for history and can be reactivated.',
   reactivateTitle: (name) => `Reactivate role ${name}?`,
-  reactivateMessage: 'Users with this role get its permissions back on the next request.',
+  reactivateMessage: 'Users with this role get its permissions back right away.',
   deactivated: (name) => `Role ${name} deactivated.`,
   reactivated: (name) => `Role ${name} reactivated.`,
-  cancel: 'Cancel',
-  saving: 'Saving…',
+  cancel: COMMON_COPY['en-US'].cancel,
+  saving: COMMON_COPY['en-US'].saving,
 };
 
 export function useRolesCopy(): RolesCopy {

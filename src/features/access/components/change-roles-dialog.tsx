@@ -8,7 +8,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { accessApi, type User } from '../access-api';
 import { accessKeys, useRoles, useUserRoles } from '../access-queries';
 import { roleLock, type Actor } from '../user-rules';
-import { useUsersCopy } from '../users-copy';
+import { useUsersCopy } from '../../../shared/copy/users-copy';
 import './change-roles-dialog.css';
 
 const sameSet = (a: readonly string[], b: readonly string[]) =>

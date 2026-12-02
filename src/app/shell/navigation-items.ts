@@ -1,7 +1,7 @@
 import { Banknote, Building2, House, ClipboardList, FileMinus, FileSignature, Receipt, Settings, Layers, Package, Puzzle, Mail, Shield, User, type LucideIcon } from 'lucide-react';
 import { PERMISSIONS, type Permission } from '../../features/auth/permissions';
 import { isParkedPath } from '../parked-areas';
-import type { ShellCopy } from './shell-copy';
+import type { ShellCopy } from '../../shared/copy/shell-copy';
 
 export interface NavigationItem {
   label: string;

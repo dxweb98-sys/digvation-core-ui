@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react';
 import { useId } from 'react';
 import type { PermissionItem } from '../access-api';
 import { canGrant, groupPermissions } from '../role-rules';
-import { useRolesCopy } from '../roles-copy';
+import { useRolesCopy } from '../../../shared/copy/roles-copy';
 import type { Actor } from '../user-rules';
 import './permission-groups.css';
 

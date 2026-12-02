@@ -24,7 +24,7 @@ describe('invite dialog', () => {
     send('');
     expect(await dialog.findByText('Isi email.')).toBeInTheDocument();
     send('not-an-email');
-    expect(await dialog.findByText('Format email belum benar.')).toBeInTheDocument();
+    expect(await dialog.findByText('Email belum benar. Contoh: nama@perusahaan.com')).toBeInTheDocument();
     expect(dialog.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     expect(calls).toHaveLength(0);
   });

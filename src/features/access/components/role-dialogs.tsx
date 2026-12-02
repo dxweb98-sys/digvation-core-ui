@@ -9,7 +9,7 @@ import { AppInput, AppTextarea } from '../../../shared/ui/form-fields';
 import { accessApi, type Role } from '../access-api';
 import { accessKeys, usePermissionCatalog, useRolePermissions } from '../access-queries';
 import { slugFromName } from '../role-rules';
-import { useRolesCopy } from '../roles-copy';
+import { useRolesCopy } from '../../../shared/copy/roles-copy';
 import type { Actor } from '../user-rules';
 import { PermissionGroups } from './permission-groups';
 import './role-dialogs.css';

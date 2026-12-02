@@ -1,4 +1,5 @@
-import { useDisplayLocale } from '../../shared/format/locale';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
 
 /** Users list and status dialog copy of docs/design/02-users.html (sections B and C, EN table). */
 const id = {
@@ -18,31 +19,31 @@ const id = {
   actionsFor: (name: string) => `Aksi untuk ${name}`,
   changeRoles: 'Ubah role',
   deactivate: 'Nonaktifkan',
-  reactivate: 'Aktifkan kembali',
+  reactivate: 'Aktifkan lagi',
   notForSelf: 'Tidak bisa untuk akun sendiri',
   superAdminOnly: 'Hanya Super Admin yang bisa menonaktifkan Super Admin',
   changeSuperAdminOnly: 'Hanya Super Admin yang bisa mengubah Super Admin',
   changeBeyond: 'Pengguna ini punya izin yang tidak Anda miliki',
   showing: (n: number, total: number) => `Menampilkan ${n} dari ${total} pengguna`,
   noMatch: ['Tidak ada pengguna yang cocok', 'Coba kata kunci lain, atau undang pengguna baru.'],
-  loadFailed: ['Daftar pengguna belum bisa dimuat', 'Periksa koneksi ke CORE, lalu coba lagi.'],
-  retry: 'Coba lagi',
+  loadFailed: ['Daftar pengguna belum bisa dimuat', 'Periksa koneksi internet, lalu klik Coba lagi.'],
+  retry: COMMON_COPY['id-ID'].retry,
 
   deactivateTitle: (name: string) => `Nonaktifkan ${name}?`,
-  reactivateTitle: (name: string) => `Aktifkan kembali ${name}?`,
+  reactivateTitle: (name: string) => `Aktifkan lagi ${name}?`,
   deactivateBody: (first: string) =>
-    `Semua sesi ${first} langsung berakhir, dan ${first} tidak bisa masuk sampai diaktifkan kembali. Role-nya tetap tersimpan.`,
+    `Semua sesi ${first} langsung berakhir, dan ${first} tidak bisa masuk sampai diaktifkan lagi. Role-nya tetap tersimpan.`,
   reactivateBody: (first: string) => `${first} bisa masuk lagi dengan role yang sama seperti sebelumnya.`,
   reason: 'Alasan',
   reasonEmpty: 'Isi alasan.',
   reasonHint: 'Alasan dicatat di audit akses.',
   deactivatePlaceholder: 'Contoh: sudah tidak bekerja di Digvation',
   reactivatePlaceholder: 'Contoh: kembali bertugas',
-  cancel: 'Batal',
+  cancel: COMMON_COPY['id-ID'].cancel,
   close: 'Tutup',
-  saving: 'Menyimpan…',
+  saving: COMMON_COPY['id-ID'].saving,
   deactivated: (name: string) => `${name} dinonaktifkan.`,
-  reactivated: (name: string) => `${name} diaktifkan kembali.`,
+  reactivated: (name: string) => `${name} diaktifkan lagi.`,
   errors: {
     LAST_SUPER_ADMIN: ['Tidak bisa dinonaktifkan', 'Ini Super Admin aktif terakhir. Jadikan pengguna lain Super Admin dulu.'],
     USER_STATUS_FORBIDDEN: ['Tidak bisa dinonaktifkan', 'Hanya Super Admin yang bisa menonaktifkan Super Admin.'],
@@ -63,8 +64,8 @@ const id = {
     chosen: 'Dipilih:',
     noRole: (first: string) =>
       ['Tanpa role', `Tanpa role, ${first} tidak bisa membuka halaman apa pun setelah masuk.`] as [string, string],
-    ownAccount: ['Anda mengubah role sendiri', 'Akses Anda ikut berubah pada permintaan berikutnya.'] as [string, string],
-    nextRequest: (first: string) => `Perubahan berlaku pada permintaan berikutnya. ${first} tidak perlu masuk ulang.`,
+    ownAccount: ['Anda mengubah role sendiri', 'Akses Anda langsung ikut berubah.'] as [string, string],
+    nextRequest: (first: string) => `Perubahan langsung berlaku. ${first} tidak perlu masuk ulang.`,
     save: 'Simpan role',
     saved: (name: string) => `Role ${name} diperbarui.`,
     errors: (first: string): Record<string, [string, string]> => ({
@@ -111,8 +112,8 @@ const en: UsersCopy = {
   changeBeyond: 'This user has permissions you don’t have',
   showing: (n, total) => `Showing ${n} of ${total} users`,
   noMatch: ['No matching users', 'Try another keyword, or invite a new user.'],
-  loadFailed: ['Couldn’t load users', 'Check the connection to CORE, then try again.'],
-  retry: 'Try again',
+  loadFailed: ['Couldn’t load users', 'Check the internet connection, then click Try again.'],
+  retry: COMMON_COPY['en-US'].retry,
 
   deactivateTitle: (name) => `Deactivate ${name}?`,
   reactivateTitle: (name) => `Reactivate ${name}?`,
@@ -124,9 +125,9 @@ const en: UsersCopy = {
   reasonHint: 'The reason is recorded in the access audit.',
   deactivatePlaceholder: 'For example: no longer works at Digvation',
   reactivatePlaceholder: 'For example: back on duty',
-  cancel: 'Cancel',
+  cancel: COMMON_COPY['en-US'].cancel,
   close: 'Close',
-  saving: 'Saving…',
+  saving: COMMON_COPY['en-US'].saving,
   deactivated: (name) => `${name} deactivated.`,
   reactivated: (name) => `${name} reactivated.`,
   errors: {
@@ -147,8 +148,8 @@ const en: UsersCopy = {
     lockBeyond: 'Includes permissions you don’t have.',
     chosen: 'Chosen:',
     noRole: (first) => ['No role', `Without a role, ${first} can’t open any page after signing in.`],
-    ownAccount: ['You are changing your own roles', 'Your access changes on your next request.'],
-    nextRequest: (first) => `Changes apply on the next request. ${first} doesn’t need to sign in again.`,
+    ownAccount: ['You are changing your own roles', 'Your access changes right away.'],
+    nextRequest: (first) => `Changes apply right away. ${first} doesn’t need to sign in again.`,
     save: 'Save roles',
     saved: (name) => `${name}’s roles updated.`,
     errors: (first) => ({

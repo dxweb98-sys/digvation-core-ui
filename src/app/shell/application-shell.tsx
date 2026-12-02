@@ -1,21 +1,22 @@
 import { ChevronsUpDown, Globe, LogOut, Menu, Monitor, Moon, Sun, User, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { ProfileDialog } from '../../features/access/components/profile-dialog';
 import { useMyRoleNames, usePendingInvitationCount } from '../../features/access/access-queries';
 import { PERMISSIONS } from '../../features/auth/permissions';
-import { useSignInCopy } from '../../features/auth/sign-in-copy';
+import { useSignInCopy } from '../../shared/copy/sign-in-copy';
 import { useAuth } from '../../features/auth/use-auth';
 import { usePermissions } from '../../features/auth/use-permissions';
 import { DISPLAY_LOCALES, setDisplayLocale, useDisplayLocale } from '../../shared/format/locale';
 import { setAppearance, useAppearance, type Appearance } from '../../shared/theme/appearance';
 import { AppMenu, AppMenuItem, AppMenuLabel, AppMenuSeparator } from '../../shared/ui/app-menu';
+import { ContentSkeleton } from '../../shared/ui/content-skeleton';
 import { DigvationMark } from '../../shared/ui/digvation-mark';
 import { PageBreadcrumb, type BreadcrumbTrailItem } from '../../shared/ui/page';
 import { RecordTrailContext } from '../../shared/ui/record-trail';
 import { ApplicationNavigation } from './application-navigation';
 import { trailFor } from './navigation-items';
-import { useShellCopy } from './shell-copy';
+import { useShellCopy } from '../../shared/copy/shell-copy';
 import './application-shell.css';
 
 const initials = (name: string) =>
@@ -202,7 +203,10 @@ export function ApplicationShell() {
         </header>
         <main className="application-content">
           <div className="page-enter" key={`${location.pathname}:${locale}`}>
-            <Outlet />
+            {/* Route pages are lazy-loaded (../router/application-routes.tsx). */}
+            <Suspense fallback={<ContentSkeleton label={pageTitle} />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

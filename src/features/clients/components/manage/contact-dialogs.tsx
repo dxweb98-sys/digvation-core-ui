@@ -10,7 +10,7 @@ import { AppInput, AppSelect, focusFirstInvalid } from '../../../../shared/ui/fo
 import { manageApi, type Business, type Contact } from '../../clients-api';
 import { EMAIL, type ContactFlag } from '../../client-rules';
 import { clientKeys } from '../../clients-queries';
-import { useManageCopy } from '../../manage-copy';
+import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { ContactSaveError, changedFields, contactSaveOrder, runContactSave, type ContactFlags } from '../../manage-rules';
 import { DeleteDialog } from './delete-dialog';
 import { dialogAlert, fieldDetails } from './manage-errors';

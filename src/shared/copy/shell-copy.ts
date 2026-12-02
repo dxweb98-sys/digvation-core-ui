@@ -1,4 +1,4 @@
-import { useDisplayLocale } from '../../shared/format/locale';
+import { useDisplayLocale } from '../format/locale';
 
 /** Shell copy of docs/design/02-users.html (section A and the EN table). */
 const id = {

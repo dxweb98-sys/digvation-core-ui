@@ -1,5 +1,5 @@
 import { publicAuthApi } from '../access/access-api';
-import type { AlertKey } from './sign-in-copy';
+import type { AlertKey } from '../../shared/copy/sign-in-copy';
 
 /**
  * The active password-reset challenge, held in memory only: a reload forgets it,

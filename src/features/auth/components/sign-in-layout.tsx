@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { setDisplayLocale, useDisplayLocale } from '../../../shared/format/locale';
 import { setAppearance, useAppearance, type Appearance } from '../../../shared/theme/appearance';
 import { DigvationMark } from '../../../shared/ui/digvation-mark';
-import { useSignInCopy, type AlertKey } from '../sign-in-copy';
+import { useSignInCopy, type AlertKey } from '../../../shared/copy/sign-in-copy';
 import '../sign-in.css';
 
 const ICONS: Record<Appearance, ReactNode> = {

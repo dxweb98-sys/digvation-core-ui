@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react';
 import { Navigate } from 'react-router';
-import { useInvitationsCopy } from '../../features/access/invitations-copy';
+import { useInvitationsCopy } from '../../shared/copy/invitations-copy';
 import { usePermissions } from '../../features/auth/use-permissions';
 import { AppAction } from '../../shared/ui/app-action';
 import { ContentSkeleton } from '../../shared/ui/content-skeleton';

@@ -18,7 +18,7 @@ import { accessApi, type Invitation, type User } from '../access-api';
 import { accessKeys, useInvitations } from '../access-queries';
 import { ChangeRolesDialog } from '../components/change-roles-dialog';
 import { InviteUserDialog } from '../components/invite-user-dialog';
-import { useInvitationsCopy } from '../invitations-copy';
+import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
 import { validityText } from '../invitation-rules';
 import './users-page.css';
 import './invitations-page.css';

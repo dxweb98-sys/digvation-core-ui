@@ -1,6 +1,6 @@
 import { SUPER_ADMIN_ROLE } from '../auth/permissions';
 import type { Role, User } from './access-api';
-import type { UsersCopy } from './users-copy';
+import type { UsersCopy } from '../../shared/copy/users-copy';
 
 /** The signed-in operator as the role rules see it (GET /authorization/me). */
 export interface Actor {

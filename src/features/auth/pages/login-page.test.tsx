@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, type Location } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/api-error';
 import { setDisplayLocale } from '../../../shared/format/locale';
@@ -105,7 +105,7 @@ describe('forgot password', () => {
     submit('forgot-form');
     expect(await screen.findByText('Isi email.')).toBeInTheDocument();
     type(/^email$/i, 'not-an-email');
-    expect(await screen.findByText('Format email belum benar.')).toBeInTheDocument();
+    expect(await screen.findByText('Email belum benar. Contoh: nama@perusahaan.com')).toBeInTheDocument();
     expect(forgotPassword).not.toHaveBeenCalled();
   });
 
@@ -181,5 +181,36 @@ describe('new password', () => {
     const code = screen.getByLabelText(/kode verifikasi/i, { selector: 'input' });
     expect(code).toHaveValue('');
     expect(code).toHaveFocus();
+  });
+});
+
+describe('password updated alert', () => {
+  it('shows once with the prefilled identifier, then clears the router state so a reload shows it no more', async () => {
+    let seen: Location | undefined;
+    function Probe() {
+      seen = useLocation();
+      return null;
+    }
+    const renderLogin = (entry: Partial<Location>) =>
+      render(
+        <MemoryRouter initialEntries={[entry]}>
+          <Routes>
+            <Route path="/login" element={<><LoginPage /><Probe /></>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+    const first = renderLogin({ pathname: '/login', state: { passwordUpdatedFor: 'ops@digvation.id', from: '/users' } });
+    expect(await screen.findByText('Kata sandi diperbarui')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email atau username/, { selector: 'input' })).toHaveValue('ops@digvation.id');
+    // `from` stays for the redirect after signing in; the alert's state is gone.
+    await waitFor(() => expect(seen?.state).toEqual({ from: '/users' }));
+    expect(screen.getByText('Kata sandi diperbarui')).toBeInTheDocument();
+
+    // A reload starts from the location as it now stands.
+    first.unmount();
+    renderLogin({ pathname: seen!.pathname, state: seen!.state });
+    expect(await screen.findByLabelText(/Email atau username/, { selector: 'input' })).toHaveValue('');
+    expect(screen.queryByText('Kata sandi diperbarui')).not.toBeInTheDocument();
   });
 });

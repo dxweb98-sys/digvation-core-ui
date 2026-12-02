@@ -1,6 +1,6 @@
 import { isApiError } from '../../../../shared/api/api-error';
 import { friendlyErrorMessage } from '../../../../shared/api/error-messages';
-import type { ManageCopy } from '../../manage-copy';
+import type { ManageCopy } from '../../../../shared/copy/manage-copy';
 import type { DialogAlert } from './manage-dialog';
 
 /** The dialog alert for a refusal no field owns: CLIENT_ARCHIVED by its design text, anything else by the shared message. */

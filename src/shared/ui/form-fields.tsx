@@ -11,10 +11,13 @@ import {
   type TextareaProps,
 } from "@digvation/ui";
 import { forwardRef, useId, type ReactNode } from "react";
+import { COMMON_COPY } from "../copy/common-copy";
+import { useDisplayLocale } from "../format/locale";
 import "./form-fields.css";
 
 function OptionalTag() {
-  return <span className="app-field-optional">Opsional</span>;
+  const locale = useDisplayLocale();
+  return <span className="app-field-optional">{COMMON_COPY[locale].optionalTag}</span>;
 }
 
 /**

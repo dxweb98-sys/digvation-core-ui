@@ -7,7 +7,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppTextarea } from '../../../shared/ui/form-fields';
 import { accessApi, type User } from '../access-api';
 import { accessKeys } from '../access-queries';
-import { useUsersCopy } from '../users-copy';
+import { useUsersCopy } from '../../../shared/copy/users-copy';
 
 const REASON_MAX = 500;
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AppTextarea } from '../../../../shared/ui/form-fields';
-import { useManageCopy } from '../../manage-copy';
+import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { ManageDialog, type DialogAlert } from './manage-dialog';
 
 const REASON_MAX = 500;

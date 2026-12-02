@@ -1,9 +1,10 @@
-import { useDisplayLocale } from '../../shared/format/locale';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
 
 /** Copy of docs/design/05-invitations.html (sections A–F, EN boards I15 and A08). */
 const id = {
   title: 'Undangan',
-  description: 'Undangan yang sudah dikirim. Untuk mengundang operator baru, pakai tombol Undang pengguna di halaman Pengguna.',
+  description: 'Undangan yang sudah dikirim. Untuk mengundang operator baru, klik Undang pengguna di halaman Pengguna.',
   ownOnly: 'Anda hanya melihat undangan yang Anda kirim.',
   search: 'Cari email',
   statusLabel: 'Status',
@@ -29,7 +30,7 @@ const id = {
   noMatch: ['Tidak ada undangan yang cocok', 'Coba kata kunci atau status lain.'],
   clearFilters: 'Hapus filter',
   loadFailed: ['Daftar undangan belum bisa dimuat', 'Periksa koneksi ke CORE, lalu coba lagi.'],
-  retry: 'Coba lagi',
+  retry: COMMON_COPY['id-ID'].retry,
   userLoadFailed: 'Data pengguna belum bisa dimuat. Coba lagi.',
 
   dialog: {
@@ -37,17 +38,17 @@ const id = {
     description: 'Tautan pendaftaran sekali pakai dikirim ke email ini.',
     email: 'Email',
     placeholder: 'nama@digvation.id',
-    noRole: ['Akun baru tanpa role', 'Setelah undangan diterima, beri role lewat menu ⋯ di halaman Undangan atau Pengguna.'],
-    cancel: 'Batal',
+    noRole: ['Akun baru tanpa role', 'Setelah undangan diterima, buka menu ⋯ di halaman Undangan atau Pengguna, lalu pilih Beri role.'],
+    cancel: COMMON_COPY['id-ID'].cancel,
     send: 'Kirim undangan',
     sending: 'Mengirim…',
     empty: 'Isi email.',
-    invalid: 'Format email belum benar.',
+    invalid: 'Email belum benar. Contoh: nama@perusahaan.com',
     errors: {
       INVITATION_EMAIL_REGISTERED: 'Email ini sudah terdaftar sebagai pengguna.',
       INVITATION_EMAIL_PENDING: 'Email ini masih punya undangan yang menunggu.',
     } as Record<string, string>,
-    deliveryFailed: ['Undangan tidak terkirim', 'Email gagal dikirim, jadi undangan dibatalkan otomatis. Coba lagi beberapa saat lagi.'],
+    deliveryFailed: ['Undangan tidak terkirim', 'Email gagal dikirim, jadi undangan dibatalkan otomatis. Coba lagi dalam beberapa menit.'],
     sent: (email: string, until: string) => `Undangan dikirim ke ${email}. Berlaku sampai ${until}.`,
   },
 
@@ -55,7 +56,7 @@ const id = {
     title: 'Cabut undangan?',
     message: (email: string) =>
       `Tautan yang dikirim ke ${email} tidak bisa dipakai lagi. Anda bisa mengundang email ini lagi nanti.`,
-    cancel: 'Batal',
+    cancel: COMMON_COPY['id-ID'].cancel,
     confirm: 'Cabut undangan',
     done: (email: string) => `Undangan untuk ${email} dicabut.`,
     errors: {
@@ -74,7 +75,7 @@ const id = {
     fullname: 'Nama lengkap',
     username: 'Username',
     usernameHint: '3–50 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
-    phone: 'Nomor telepon (opsional)',
+    phone: COMMON_COPY['id-ID'].optional('Nomor telepon'),
     phoneHint: 'Maksimal 30 karakter. Contoh: +6281234567890.',
     password: 'Kata sandi',
     passwordHint: 'Minimal 12 karakter.',
@@ -110,8 +111,8 @@ export type InvitationsCopy = typeof id;
 
 const en: InvitationsCopy = {
   title: 'Invitations',
-  description: 'Invitations that were sent. To invite a new operator, use Invite user on the Users page.',
-  ownOnly: 'You only see the invitations you sent.',
+  description: 'Invitations that were sent. To invite a new operator, click Invite user on the Users page.',
+  ownOnly: 'You only see invitations you sent.',
   search: 'Search email',
   statusLabel: 'Status',
   activeFilter: (filter, value) => ` · ${filter}: ${value}`,
@@ -130,37 +131,37 @@ const en: InvitationsCopy = {
   giveRoles: 'Give roles',
   viewInUsers: 'View in Users',
   resend: 'Resend',
-  empty: ['No invitations yet', 'Invitations appear here after you invite an operator from the Users page.'],
+  empty: ['No invitations yet', 'Invitations show up here after you invite an operator from the Users page.'],
   openUsers: 'Open Users',
   noMatch: ['No matching invitations', 'Try another keyword or status.'],
   clearFilters: 'Clear filters',
   loadFailed: ['Couldn’t load invitations', 'Check the connection to CORE, then try again.'],
-  retry: 'Try again',
+  retry: COMMON_COPY['en-US'].retry,
   userLoadFailed: 'Couldn’t load the user. Try again.',
 
   dialog: {
     title: 'Invite user',
-    description: 'A single-use sign-up link is sent to this email.',
+    description: 'A one-time sign-up link is sent to this email.',
     email: 'Email',
     placeholder: 'name@digvation.id',
-    noRole: ['New account without a role', 'After the invitation is accepted, give roles from the ⋯ menu on the Invitations or Users page.'],
-    cancel: 'Cancel',
+    noRole: ['New accounts have no role', 'After the invitation is accepted, open the ⋯ menu on Invitations or Users and choose Give roles.'],
+    cancel: COMMON_COPY['en-US'].cancel,
     send: 'Send invitation',
     sending: 'Sending…',
     empty: 'Enter an email.',
-    invalid: 'That email doesn’t look right.',
+    invalid: 'That email doesn’t look right. For example: name@company.com',
     errors: {
-      INVITATION_EMAIL_REGISTERED: 'This email is already registered as a user.',
-      INVITATION_EMAIL_PENDING: 'This email still has a pending invitation.',
+      INVITATION_EMAIL_REGISTERED: 'This email already belongs to a user.',
+      INVITATION_EMAIL_PENDING: 'This email already has a pending invitation.',
     },
-    deliveryFailed: ['Invitation not sent', 'The email couldn’t be sent, so the invitation was cancelled. Try again in a moment.'],
+    deliveryFailed: ['Invitation not sent', 'The email couldn’t be delivered, so the invitation was cancelled. Try again in a few minutes.'],
     sent: (email, until) => `Invitation sent to ${email}. Valid until ${until}.`,
   },
 
   revokeDialog: {
     title: 'Revoke invitation?',
     message: (email) => `The link sent to ${email} will stop working. You can invite this email again later.`,
-    cancel: 'Cancel',
+    cancel: COMMON_COPY['en-US'].cancel,
     confirm: 'Revoke invitation',
     done: (email) => `Invitation for ${email} revoked.`,
     errors: {
@@ -171,7 +172,7 @@ const en: InvitationsCopy = {
   },
 
   accept: {
-    checking: 'Checking invitation…',
+    checking: 'Checking the invitation…',
     title: 'Create your Control Center account',
     lead: 'Fill in the details below to create your account.',
     invitationFor: 'Invitation for',
@@ -179,7 +180,7 @@ const en: InvitationsCopy = {
     fullname: 'Full name',
     username: 'Username',
     usernameHint: '3–50 characters: lowercase letters, digits, dot, underscore, or hyphen.',
-    phone: 'Phone number (optional)',
+    phone: COMMON_COPY['en-US'].optional('Phone number'),
     phoneHint: 'Up to 30 characters. Example: +6281234567890.',
     password: 'Password',
     passwordHint: 'At least 12 characters.',
@@ -188,14 +189,14 @@ const en: InvitationsCopy = {
     submitting: 'Creating account…',
     fullnameEmpty: 'Enter your full name.',
     fullnameLong: 'Full name can have at most 150 characters.',
-    usernameInvalid: 'Username can only use lowercase letters, digits, dot, underscore, or hyphen (3–50 characters).',
+    usernameInvalid: 'Use only lowercase letters, digits, dot, underscore, or hyphen (3–50 characters).',
     usernameTaken: 'This username is taken. Try another.',
     phoneLong: 'Phone number can have at most 30 characters.',
     passwordShort: 'The password needs at least 12 characters.',
     passwordLong: 'The password can have at most 128 characters.',
     passwordMismatch: 'The passwords don’t match.',
-    passwordPolicy: 'This password can’t be used. Avoid common passwords, and don’t include your email name or username.',
-    unusable: ['Invitation can’t be used', 'This link was already used, revoked, or has expired. Ask a Control Center admin to send a new invitation.'],
+    passwordPolicy: 'This password can’t be used. Avoid common passwords and don’t include your email name or username.',
+    unusable: ['This invitation can’t be used', 'The link was already used, revoked, or has expired. Ask a Control Center admin for a new invitation.'],
     toSignIn: 'Go to sign in',
     done: ['Your account is ready', 'Sign in with your username or email and the password you just created.'],
     noRole: ['No role yet', 'An admin needs to give you a role before you can open pages in Control Center.'],

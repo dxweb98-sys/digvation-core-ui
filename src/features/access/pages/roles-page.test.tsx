@@ -122,7 +122,7 @@ describe('roles list', () => {
     menu = await openMenu('Lama');
     expect(menu.getByRole('menuitem', { name: /Atur izin/ })).toBeDisabled();
     expect(menu.getByText('Aktifkan role ini dulu')).toBeInTheDocument();
-    expect(menu.getByRole('menuitem', { name: 'Aktifkan kembali' })).toBeEnabled();
+    expect(menu.getByRole('menuitem', { name: 'Aktifkan lagi' })).toBeEnabled();
   });
 });
 
@@ -270,9 +270,9 @@ describe('edit and lifecycle', () => {
     expect(calls.find((call) => call.method === 'DELETE')?.url).toContain('/roles/role-SUPPORT');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    dialog = await openItem('Lama', /Aktifkan kembali/);
-    fireEvent.click(dialog.getByRole('button', { name: 'Aktifkan kembali' }));
-    expect(await screen.findByText('Role Lama diaktifkan kembali.')).toBeInTheDocument();
+    dialog = await openItem('Lama', /Aktifkan lagi/);
+    fireEvent.click(dialog.getByRole('button', { name: 'Aktifkan lagi' }));
+    expect(await screen.findByText('Role Lama diaktifkan lagi.')).toBeInTheDocument();
     expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ is_active: true });
   });
 

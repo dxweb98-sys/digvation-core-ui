@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router';
 import { usePermissions } from '../../features/auth/use-permissions';
 import { NAVIGATION_GROUPS, visibleNavigation } from './navigation-items';
-import { useShellCopy } from './shell-copy';
+import { useShellCopy } from '../../shared/copy/shell-copy';
 
 export function ApplicationNavigation({
   counts = {},

@@ -5,7 +5,7 @@ import { useFieldErrors } from '../../../../shared/forms/use-field-errors';
 import { AppInput, AppSelect, AppTextarea, focusFirstInvalid } from '../../../../shared/ui/form-fields';
 import { manageApi, type Business, type LegalEntity } from '../../clients-api';
 import { clientKeys } from '../../clients-queries';
-import { LEGAL_COUNTRIES, LEGAL_TIMEZONES, useManageCopy } from '../../manage-copy';
+import { LEGAL_COUNTRIES, LEGAL_TIMEZONES, useManageCopy } from '../../../../shared/copy/manage-copy';
 import { changedFields } from '../../manage-rules';
 import { dialogAlert, fieldDetails } from './manage-errors';
 import { ManageDialog, type DialogAlert } from './manage-dialog';

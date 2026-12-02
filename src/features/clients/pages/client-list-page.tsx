@@ -13,7 +13,7 @@ import { usePermissions } from '../../auth/use-permissions';
 import type { Client, ClientStatus } from '../clients-api';
 import { clientPaths } from '../client-paths';
 import { CLIENT_STATUSES } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { useClients } from '../clients-queries';
 import { ClientStatusPill } from '../components/client-parts';
 import { RegisterClientDialog } from '../components/register-client-dialog';

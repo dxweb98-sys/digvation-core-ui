@@ -14,7 +14,7 @@ import {
   RESET_ROUTES,
   type ResetChallenge,
 } from '../reset-challenge';
-import { authAlertKey, useSignInCopy, type AlertKey } from '../sign-in-copy';
+import { authAlertKey, useSignInCopy, type AlertKey } from '../../../shared/copy/sign-in-copy';
 import type { LoginLocationState } from './login-page';
 
 /** Re-renders every second so the countdown moves. */

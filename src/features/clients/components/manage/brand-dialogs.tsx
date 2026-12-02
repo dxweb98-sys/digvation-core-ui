@@ -7,7 +7,7 @@ import { useFieldErrors } from '../../../../shared/forms/use-field-errors';
 import { AppInput, AppSelect, AppTextarea, focusFirstInvalid } from '../../../../shared/ui/form-fields';
 import { manageApi, type BrandDetail, type Business } from '../../clients-api';
 import { clientKeys, useActiveBusinessTypes } from '../../clients-queries';
-import { useManageCopy } from '../../manage-copy';
+import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { HEX_COLOR, OTHER_TYPE, businessTypeBody, changedFields, placementChanges } from '../../manage-rules';
 import { dialogAlert, fieldDetails } from './manage-errors';
 import { ManageDialog, type DialogAlert } from './manage-dialog';

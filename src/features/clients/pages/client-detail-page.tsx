@@ -11,7 +11,7 @@ import { PERMISSIONS } from '../../auth/permissions';
 import { usePermissions } from '../../auth/use-permissions';
 import type { Business, ClientDetail } from '../clients-api';
 import { clientPaths } from '../client-paths';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { useClient } from '../clients-queries';
 import { CardHeading, ClientStatusPill, InfoCard, InfoRow } from '../components/client-parts';
 import { ClientPageState } from '../components/client-page-state';
@@ -19,7 +19,7 @@ import { ClientStatusDialog } from '../components/client-status-dialog';
 import { EditClientDialog } from '../components/edit-client-dialog';
 import { BusinessDialog } from '../components/manage/business-dialogs';
 import { useManageAccess } from '../components/manage/use-manage-access';
-import { useManageCopy } from '../manage-copy';
+import { useManageCopy } from '../../../shared/copy/manage-copy';
 import '../clients.css';
 
 /** Client detail (docs/design/07-clients.html, section B). */

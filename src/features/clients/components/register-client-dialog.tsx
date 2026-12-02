@@ -12,7 +12,7 @@ import { AppInput, AppSelect, AppTextarea, focusFirstInvalid } from '../../../sh
 import { clientsApi } from '../clients-api';
 import { clientPaths } from '../client-paths';
 import { ALIAS, aliasFromName, EMAIL } from '../client-rules';
-import { useClientsCopy } from '../clients-copy';
+import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { clientKeys, useActiveBusinessTypes } from '../clients-queries';
 
 type Field = 'name' | 'email' | 'phone' | 'address' | 'alias' | 'legal' | 'brandName' | 'businessType' | 'customType';

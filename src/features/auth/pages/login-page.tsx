@@ -5,7 +5,7 @@ import { useFieldErrors } from '../../../shared/forms/use-field-errors';
 import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput } from '../../../shared/ui/form-fields';
 import { SignInAlert, SignInLayout } from '../components/sign-in-layout';
-import { authAlertKey, useSignInCopy, type AlertKey } from '../sign-in-copy';
+import { authAlertKey, useSignInCopy, type AlertKey } from '../../../shared/copy/sign-in-copy';
 import { useAuth } from '../use-auth';
 
 /** Router state the password-reset flow leaves behind. */
@@ -33,6 +33,15 @@ export function LoginPage() {
   useEffect(() => {
     if (status === 'authenticated') navigate(from, { replace: true });
   }, [from, navigate, status]);
+
+  // "Kata sandi diperbarui" shows once: the first render has taken the alert and
+  // the identifier from router state, so drop it (keeping `from`) and a reload
+  // shows the plain sign-in page.
+  const passwordUpdatedFor = state.passwordUpdatedFor;
+  useEffect(() => {
+    if (!passwordUpdatedFor) return;
+    navigate(location.pathname, { replace: true, state: state.from ? { from: state.from } : null });
+  }, [location.pathname, navigate, passwordUpdatedFor, state.from]);
 
   const { field, allowSubmit } = useFieldErrors<'identifier' | 'password'>('login-form', () => ({
     ...(identifier.trim() ? {} : { identifier: copy.identifierEmpty }),

@@ -1,6 +1,7 @@
-import { useDisplayLocale } from '../../shared/format/locale';
-import type { BillTo, ClientStatus, Recipients, ResolvedContact } from './clients-api';
-import type { ContactFlag } from './client-rules';
+import { COMMON_COPY } from './common-copy';
+import { useDisplayLocale } from '../format/locale';
+import type { BillTo, ClientStatus, Recipients, ResolvedContact } from '../../features/clients/clients-api';
+import type { ContactFlag } from '../../features/clients/client-rules';
 
 type Pair = [string, string];
 type Source<T extends string> = Record<T, string>;
@@ -32,7 +33,7 @@ const id = {
   businessNotFound: ['Bisnis tidak ditemukan', 'Tautannya mungkin salah, atau datanya sudah dihapus.'] as Pair, // cl.nf.biz, cl.nfB
   brandNotFound: ['Brand tidak ditemukan', 'Tautannya mungkin salah, atau datanya sudah dihapus.'] as Pair, // cl.nf.brand, cl.nfB
   brandFailed: ['Data gagal dimuat', 'Periksa koneksi internet, lalu klik Coba lagi.'] as Pair, // cl.loadT, cl.loadB
-  retry: 'Coba lagi', // shared catalog
+  retry: COMMON_COPY['id-ID'].retry,
   backToClients: 'Kembali ke Klien', // cl.backToList
   notSet: 'Belum diisi', // cl.none
 
@@ -87,8 +88,8 @@ const id = {
   business: 'Bisnis', // cl.business
   brandNote: 'Alamat, badan hukum, dan kontak brand ini ikut bisnisnya. Kalau brand perlu alamat atau badan hukum sendiri, pindahkan ke bisnis lain.', // cl.brandNote
 
-  cancel: 'Batal', // shared catalog
-  saving: 'Menyimpan…', // shared catalog
+  cancel: COMMON_COPY['id-ID'].cancel,
+  saving: COMMON_COPY['id-ID'].saving,
   required: 'Wajib diisi.', // cl.err.req
   emailInvalid: 'Email belum benar. Contoh: nama@perusahaan.com', // cl.err.email
   phoneInvalid: 'Nomor telepon belum benar. Contoh: 0812 3456 7890.', // cl.err.phone
@@ -102,13 +103,13 @@ const id = {
     email: 'Email', // cl.email
     phone: 'Telepon', // cl.phone
     phoneHint: 'Contoh: 0812 3456 7890. Awalan 62 atau +62 juga bisa.', // cl.phHint
-    address: 'Alamat (opsional)', // cl.address + the shared "(opsional)" tag
+    address: COMMON_COPY['id-ID'].optional('Alamat'),
     business: 'Bisnis pertama', // cl.secBiz
     alias: 'Alias bisnis', // cl.alias
     aliasHint: 'Dipakai di nomor tagihan, contoh INV/2026/12/POSEIDON/00001, dan tidak bisa diubah. Huruf besar, angka, dan tanda hubung, maksimal 20.', // cl.aliasHint
     aliasInvalid: 'Hanya huruf besar, angka, dan tanda hubung, maksimal 20.', // cl.err.alias
     aliasTaken: 'Alias ini sudah dipakai klien lain. Pilih alias lain.', // cl.err.taken
-    legal: 'Nama badan hukum (opsional)', // cl.legalName + "(opsional)"
+    legal: COMMON_COPY['id-ID'].optional('Nama badan hukum'), // cl.legalName + "(opsional)"
     legalHint: 'Isi kalau bisnis punya PT atau CV. Nama ini dicetak di tagihan.', // cl.legalHint
     brand: 'Brand pertama', // cl.secBrand
     addBrand: 'Tambahkan brand pertama sekarang', // cl.addBrand
@@ -180,7 +181,7 @@ const en: ClientsCopy = {
   businessNotFound: ['Business not found', 'The link may be wrong, or the data has been deleted.'],
   brandNotFound: ['Brand not found', 'The link may be wrong, or the data has been deleted.'],
   brandFailed: ['The data couldn’t be loaded', 'Check the internet connection, then click Try again.'],
-  retry: 'Try again',
+  retry: COMMON_COPY['en-US'].retry,
   backToClients: 'Back to Clients',
   notSet: 'Not set',
 
@@ -228,8 +229,8 @@ const en: ClientsCopy = {
   business: 'Business',
   brandNote: 'This brand’s address, legal entity, and contacts follow its business. If the brand needs its own address or legal entity, move it to another business.',
 
-  cancel: 'Cancel',
-  saving: 'Saving…',
+  cancel: COMMON_COPY['en-US'].cancel,
+  saving: COMMON_COPY['en-US'].saving,
   required: 'Required.',
   emailInvalid: 'That email doesn’t look right. For example: name@company.com',
   phoneInvalid: 'That phone number doesn’t look right. For example: 0812 3456 7890.',
@@ -243,13 +244,13 @@ const en: ClientsCopy = {
     email: 'Email',
     phone: 'Phone',
     phoneHint: 'For example 0812 3456 7890. A 62 or +62 prefix also works.',
-    address: 'Address (optional)',
+    address: COMMON_COPY['en-US'].optional('Address'),
     business: 'First business',
     alias: 'Business alias',
     aliasHint: 'Used in invoice numbers, for example INV/2026/12/POSEIDON/00001, and can’t be changed. Uppercase letters, digits, and hyphens, up to 20.',
     aliasInvalid: 'Use only uppercase letters, digits, and hyphens, up to 20.',
     aliasTaken: 'Another client already uses this alias. Choose another one.',
-    legal: 'Legal name (optional)',
+    legal: COMMON_COPY['en-US'].optional('Legal name'),
     legalHint: 'Fill in when the business has a PT or CV. This name is printed on invoices.',
     brand: 'First brand',
     addBrand: 'Add the first brand now',

@@ -1,12 +1,5 @@
+import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
-import { AuditPage } from '../../features/access/pages/audit-page';
-import { InvitationsPage } from '../../features/access/pages/invitations-page';
-import { RolesPage } from '../../features/access/pages/roles-page';
-import { UsersPage } from '../../features/access/pages/users-page';
-import { BrandPage } from '../../features/clients/pages/brand-page';
-import { BusinessPage } from '../../features/clients/pages/business-page';
-import { ClientDetailPage } from '../../features/clients/pages/client-detail-page';
-import { ClientListPage } from '../../features/clients/pages/client-list-page';
 import { RequireAuthentication } from '../../features/auth/components/require-authentication';
 import { AcceptInvitationPage } from '../../features/auth/pages/accept-invitation-page';
 import { LoginPage } from '../../features/auth/pages/login-page';
@@ -16,6 +9,21 @@ import { ApplicationShell } from '../shell/application-shell';
 import { HomePage } from './home-page';
 import { NotFoundPage } from './not-found-page';
 import { RouteErrorState } from './route-error-state';
+
+/**
+ * Pages inside the shell load on first visit, each in its own chunk; the shell
+ * shows its loading state meanwhile (Suspense in ../shell/application-shell.tsx).
+ * Sign in, password reset, invitation accept, the shell and home stay in the
+ * main chunk.
+ */
+const AuditPage = lazy(() => import('../../features/access/pages/audit-page').then((module) => ({ default: module.AuditPage })));
+const InvitationsPage = lazy(() => import('../../features/access/pages/invitations-page').then((module) => ({ default: module.InvitationsPage })));
+const RolesPage = lazy(() => import('../../features/access/pages/roles-page').then((module) => ({ default: module.RolesPage })));
+const UsersPage = lazy(() => import('../../features/access/pages/users-page').then((module) => ({ default: module.UsersPage })));
+const BrandPage = lazy(() => import('../../features/clients/pages/brand-page').then((module) => ({ default: module.BrandPage })));
+const BusinessPage = lazy(() => import('../../features/clients/pages/business-page').then((module) => ({ default: module.BusinessPage })));
+const ClientDetailPage = lazy(() => import('../../features/clients/pages/client-detail-page').then((module) => ({ default: module.ClientDetailPage })));
+const ClientListPage = lazy(() => import('../../features/clients/pages/client-list-page').then((module) => ({ default: module.ClientListPage })));
 
 /**
  * Areas in PARKED_AREAS (../parked-areas.ts) have no route until their backend

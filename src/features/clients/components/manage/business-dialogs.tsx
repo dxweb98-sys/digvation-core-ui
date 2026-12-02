@@ -12,7 +12,7 @@ import { clientPaths } from '../../client-paths';
 import { ALIAS, EMAIL } from '../../client-rules';
 import { clientKeys } from '../../clients-queries';
 import { changedFields } from '../../manage-rules';
-import { useManageCopy } from '../../manage-copy';
+import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { DeleteDialog } from './delete-dialog';
 import { dialogAlert, fieldDetails } from './manage-errors';
 import { ManageDialog, type DialogAlert } from './manage-dialog';

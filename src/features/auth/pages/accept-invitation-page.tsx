@@ -10,7 +10,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput } from '../../../shared/ui/form-fields';
 import { publicAuthApi } from '../../access/access-api';
 import { timeLeft } from '../../access/invitation-rules';
-import { useInvitationsCopy } from '../../access/invitations-copy';
+import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
 import { SignInAlert, SignInLayout } from '../components/sign-in-layout';
 import { invitationToken } from '../invitation-token';
 
