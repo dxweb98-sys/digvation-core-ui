@@ -29,6 +29,8 @@ This folder holds the product owner's approved designs. Each screen is built to 
 | `10-copy.md` | Every ID and EN text of design 10, permission labels, and shared texts added after task 09 | 2026-12-02 |
 | `11-access-followups.html` | Access follow-ups for core-v2 v1.28 unit A: users filters, resend invitations, audit permission diff and resent event | 2026-12-02 |
 | `11-copy.md` | New and changed texts of design 11 | 2026-12-02 |
+| `12-client-followups.html` | Clients and master data follow-ups for core-v2 v1.28 unit B: clients search and counts, brand move refusal with narrowed contacts, last business, archived legal entity, business types search, filter, paging and brand count | 2026-12-03 |
+| `12-copy.md` | New and changed texts of design 12 | 2026-12-03 |
 | `01-06-copy.md` | Every ID and EN text of designs 01–06 (copy revision 2026-12-02); the copy authority for those screens | 2026-12-02 |
 | `07-08-copy.md` | Every ID and EN text of designs 07 and 08, including toasts and dialogs no board shows; the copy authority for both | 2026-11-26 |
 | `digvation-mark.svg` | Digvation logo mark (`fill="currentColor"`) | 2026-11-24 |
