@@ -191,9 +191,9 @@ describe('revoke', () => {
   });
 
   it.each([
-    ['INVITATION_ALREADY_ACCEPTED', 'Undangan ini sudah diterima, jadi tidak bisa dicabut.'],
-    ['INVITATION_ALREADY_REVOKED', 'Undangan ini sudah dicabut sebelumnya.'],
-    ['CONFLICT', 'Undangan ini baru saja berubah. Daftar dimuat ulang.'],
+    ['INVITATION_ALREADY_ACCEPTED', 'Undangan sudah diterima'],
+    ['INVITATION_ALREADY_REVOKED', 'Undangan sudah dicabut'],
+    ['CONFLICT', 'Status undangan baru saja berubah'],
   ])('closes and explains %s', async (code, message) => {
     const { calls } = serve({ onWrite: () => failure(409, code) });
     renderApp(<InvitationsPage />);

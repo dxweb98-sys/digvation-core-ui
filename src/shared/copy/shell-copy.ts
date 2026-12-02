@@ -41,7 +41,7 @@ const en: ShellCopy = {
     '/audit': 'Access audit',
     '/business-types': 'Business types',
   },
-  primaryNavigation: 'Primary navigation',
+  primaryNavigation: 'Main navigation',
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
   accountMenu: 'Account menu',

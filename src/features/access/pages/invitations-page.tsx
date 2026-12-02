@@ -64,8 +64,10 @@ export function InvitationsPage() {
     revoke.mutate(target, {
       onError: (cause) => {
         const code = isApiError(cause) ? cause.code : undefined;
+        const known = code ? copy.revokeDialog.errors[code] : undefined;
         showToast({
-          title: (code && copy.revokeDialog.errors[code]) || friendlyErrorMessage(cause),
+          title: known ? known[0] : friendlyErrorMessage(cause),
+          description: known?.[1],
           variant: 'danger',
         });
         void invitations.refetch();
@@ -80,7 +82,7 @@ export function InvitationsPage() {
       const user = await accessApi.user(invitation.accepted_user_id);
       setRoleTarget({ user, rowId: invitation.id });
     } catch {
-      showToast({ title: copy.userLoadFailed, variant: 'danger' });
+      showToast({ title: copy.userLoadFailed[0], description: copy.userLoadFailed[1], variant: 'danger' });
     }
   }
 

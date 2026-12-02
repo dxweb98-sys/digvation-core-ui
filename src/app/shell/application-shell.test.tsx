@@ -60,7 +60,7 @@ describe('application shell', () => {
     menu = await openAccountMenu();
     fireEvent.click(menu.getByRole('menuitemradio', { name: 'English' }));
     expect(getDisplayLocale()).toBe('en-US');
-    expect(await screen.findByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
   });
 
   it('logs out, and Esc closes the menu returning focus to its button', async () => {

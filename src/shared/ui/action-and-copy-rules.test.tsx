@@ -127,7 +127,7 @@ describe('form fields', () => {
     );
 
     expect(screen.getByLabelText(/Legal name/)).toBeInTheDocument();
-    expect(screen.getAllByText('Opsional')).toHaveLength(1);
+    expect(screen.getAllByText('(opsional)')).toHaveLength(1);
     expect(screen.getByLabelText('Display name')).toBeInTheDocument();
   });
 

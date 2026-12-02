@@ -17,6 +17,7 @@ export const accessApi = {
     api.patch<Dto<'UserStatusResponseDto'>>(`/users/${seg(userId)}/status`, body),
 
   roles: () => api.get<Dto<'RoleListDto'>>('/roles'),
+  role: (roleId: string) => api.get<Role>(`/roles/${seg(roleId)}`),
   createRole: (body: Dto<'CreateRoleDto'>) => api.post<Dto<'RoleMutationResponseDto'>>('/roles', body),
   updateRole: (roleId: string, body: Dto<'UpdateRoleDto'>) =>
     api.patch<Dto<'RoleMutationResponseDto'>>(`/roles/${seg(roleId)}`, body),
@@ -28,6 +29,7 @@ export const accessApi = {
   permissions: () => api.get<Dto<'PermissionListDto'>>('/permissions'),
 
   invitations: (query: Query) => api.list<Invitation>('/invitations', query),
+  invitation: (invitationId: string) => api.get<Invitation>(`/invitations/${seg(invitationId)}`),
   invite: (body: Dto<'CreateInvitationDto'>) => api.post<Dto<'InvitationCreatedDto'>>('/invitations', body),
   revokeInvitation: (invitationId: string) =>
     api.delete<Dto<'InvitationRevokedDto'>>(`/invitations/${seg(invitationId)}`),

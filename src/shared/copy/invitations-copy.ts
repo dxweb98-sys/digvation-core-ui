@@ -29,9 +29,9 @@ const id = {
   openUsers: 'Buka Pengguna',
   noMatch: ['Tidak ada undangan yang cocok', 'Coba kata kunci atau status lain.'],
   clearFilters: 'Hapus filter',
-  loadFailed: ['Daftar undangan belum bisa dimuat', 'Periksa koneksi ke CORE, lalu coba lagi.'],
+  loadFailed: ['Daftar undangan belum bisa dimuat', COMMON_COPY['id-ID'].loadBody], // iv.loadT, shared.loadB
   retry: COMMON_COPY['id-ID'].retry,
-  userLoadFailed: 'Data pengguna belum bisa dimuat. Coba lagi.',
+  userLoadFailed: ['Data pengguna belum bisa dimuat', COMMON_COPY['id-ID'].loadBody] as [string, string], // us.loadT, shared.loadB
 
   dialog: {
     title: 'Undang pengguna',
@@ -60,10 +60,10 @@ const id = {
     confirm: 'Cabut undangan',
     done: (email: string) => `Undangan untuk ${email} dicabut.`,
     errors: {
-      INVITATION_ALREADY_ACCEPTED: 'Undangan ini sudah diterima, jadi tidak bisa dicabut.',
-      INVITATION_ALREADY_REVOKED: 'Undangan ini sudah dicabut sebelumnya.',
-      CONFLICT: 'Undangan ini baru saja berubah. Daftar dimuat ulang.',
-    } as Record<string, string>,
+      INVITATION_ALREADY_ACCEPTED: ['Undangan sudah diterima', 'Muat ulang halaman untuk melihat statusnya.'], // iv.srv.accepted
+      INVITATION_ALREADY_REVOKED: ['Undangan sudah dicabut', 'Muat ulang halaman untuk melihat statusnya.'], // iv.srv.revoked
+      CONFLICT: ['Status undangan baru saja berubah', 'Muat ulang halaman, lalu coba lagi.'], // iv.srv.changed
+    } as Record<string, [string, string]>,
   },
 
   accept: {
@@ -83,12 +83,12 @@ const id = {
     submit: 'Buat akun',
     submitting: 'Membuat akun…',
     fullnameEmpty: 'Isi nama lengkap.',
-    fullnameLong: 'Nama lengkap maksimal 150 karakter.',
+    fullnameLong: COMMON_COPY['id-ID'].maxLength(150),
     usernameInvalid: 'Username hanya boleh huruf kecil, angka, titik, garis bawah, atau tanda hubung (3–50 karakter).',
     usernameTaken: 'Username ini sudah dipakai. Coba yang lain.',
-    phoneLong: 'Nomor telepon maksimal 30 karakter.',
+    phoneLong: COMMON_COPY['id-ID'].maxLength(30),
     passwordShort: 'Kata sandi minimal 12 karakter.',
-    passwordLong: 'Kata sandi maksimal 128 karakter.',
+    passwordLong: COMMON_COPY['id-ID'].maxLength(128),
     passwordMismatch: 'Kata sandi belum sama.',
     srvPolicy: ['Kata sandi belum memenuhi aturan', 'Jangan memakai email atau username di dalam kata sandi.'] as [string, string], // ac.srv.policy.*
     // Not on a board: CORE's policy refusal (too common, or holds the email name or username); the profile password tab shows it.
@@ -136,9 +136,9 @@ const en: InvitationsCopy = {
   openUsers: 'Open Users',
   noMatch: ['No matching invitations', 'Try another keyword or status.'],
   clearFilters: 'Clear filters',
-  loadFailed: ['Couldn’t load invitations', 'Check the connection to CORE, then try again.'],
+  loadFailed: ['Invitations couldn’t be loaded', COMMON_COPY['en-US'].loadBody],
   retry: COMMON_COPY['en-US'].retry,
-  userLoadFailed: 'Couldn’t load the user. Try again.',
+  userLoadFailed: ['User data couldn’t be loaded', COMMON_COPY['en-US'].loadBody],
 
   dialog: {
     title: 'Invite user',
@@ -166,9 +166,9 @@ const en: InvitationsCopy = {
     confirm: 'Revoke invitation',
     done: (email) => `Invitation for ${email} revoked.`,
     errors: {
-      INVITATION_ALREADY_ACCEPTED: 'This invitation was already accepted, so it can’t be revoked.',
-      INVITATION_ALREADY_REVOKED: 'This invitation was already revoked.',
-      CONFLICT: 'This invitation just changed. The list was reloaded.',
+      INVITATION_ALREADY_ACCEPTED: ['The invitation was already accepted', 'Reload the page to see its status.'],
+      INVITATION_ALREADY_REVOKED: ['The invitation was already revoked', 'Reload the page to see its status.'],
+      CONFLICT: ['The invitation status just changed', 'Reload the page, then try again.'],
     },
   },
 
@@ -189,12 +189,12 @@ const en: InvitationsCopy = {
     submit: 'Create account',
     submitting: 'Creating account…',
     fullnameEmpty: 'Enter your full name.',
-    fullnameLong: 'Full name can have at most 150 characters.',
+    fullnameLong: COMMON_COPY['en-US'].maxLength(150),
     usernameInvalid: 'Use only lowercase letters, digits, dot, underscore, or hyphen (3–50 characters).',
     usernameTaken: 'This username is taken. Try another.',
-    phoneLong: 'Phone number can have at most 30 characters.',
+    phoneLong: COMMON_COPY['en-US'].maxLength(30),
     passwordShort: 'The password needs at least 12 characters.',
-    passwordLong: 'The password can have at most 128 characters.',
+    passwordLong: COMMON_COPY['en-US'].maxLength(128),
     passwordMismatch: 'The passwords don’t match.',
     srvPolicy: ['Password doesn’t meet the rules', 'Don’t use your email or username inside the password.'],
     passwordPolicy: 'This password can’t be used. Avoid common passwords and don’t include your email name or username.',

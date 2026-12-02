@@ -19,10 +19,10 @@ const id = {
   saving: COMMON_COPY['id-ID'].saving,
   saved: 'Profil disimpan.',
   fullnameEmpty: 'Isi nama lengkap.',
-  fullnameLong: 'Nama lengkap maksimal 150 karakter.',
+  fullnameLong: COMMON_COPY['id-ID'].maxLength(150), // shared.maxLen
   usernameInvalid: 'Username hanya boleh huruf kecil, angka, titik, garis bawah, atau tanda hubung (3–50 karakter).',
   usernameTaken: 'Username ini sudah dipakai. Coba yang lain.',
-  phoneLong: 'Nomor telepon maksimal 30 karakter.',
+  phoneLong: COMMON_COPY['id-ID'].maxLength(30),
 
   signOutWarning: ['Anda akan keluar dari semua perangkat', 'Termasuk perangkat ini. Setelah itu, masuk lagi dengan kata sandi baru.'] as [string, string],
   currentPassword: 'Kata sandi saat ini',
@@ -34,7 +34,7 @@ const id = {
   currentEmpty: 'Isi kata sandi saat ini.',
   currentWrong: 'Kata sandi saat ini salah.',
   newShort: 'Kata sandi baru minimal 12 karakter.',
-  newLong: 'Kata sandi maksimal 128 karakter.',
+  newLong: COMMON_COPY['id-ID'].maxLength(128),
   newSame: 'Kata sandi baru harus berbeda dari yang sekarang.',
   mismatch: 'Kata sandi belum sama.',
 };
@@ -58,10 +58,10 @@ const en: ProfileCopy = {
   saving: COMMON_COPY['en-US'].saving,
   saved: 'Profile saved.',
   fullnameEmpty: 'Enter your full name.',
-  fullnameLong: 'Full name can have at most 150 characters.',
+  fullnameLong: COMMON_COPY['en-US'].maxLength(150),
   usernameInvalid: 'Use only lowercase letters, digits, dot, underscore, or hyphen (3–50 characters).',
   usernameTaken: 'This username is taken. Try another.',
-  phoneLong: 'Phone number can have at most 30 characters.',
+  phoneLong: COMMON_COPY['en-US'].maxLength(30),
 
   signOutWarning: ['You will be signed out on every device', 'Including this one. Then sign in again with the new password.'],
   currentPassword: 'Current password',
@@ -73,7 +73,7 @@ const en: ProfileCopy = {
   currentEmpty: 'Enter your current password.',
   currentWrong: 'The current password is wrong.',
   newShort: 'The new password needs at least 12 characters.',
-  newLong: 'A password can have at most 128 characters.',
+  newLong: COMMON_COPY['en-US'].maxLength(128),
   newSame: 'The new password must differ from the current one.',
   mismatch: 'The passwords don’t match.',
 };

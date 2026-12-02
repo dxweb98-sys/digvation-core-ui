@@ -79,8 +79,8 @@ describe('sign in', () => {
 
   it.each([
     [new ApiError('slow down', 429, 'RATE_LIMITED'), 'Terlalu banyak percobaan'],
-    [new ApiError('Network request failed', 0, 'NETWORK_ERROR'), 'Tidak bisa terhubung ke CORE'],
-    [new ApiError('boom', 502, undefined), 'Tidak bisa terhubung ke CORE'],
+    [new ApiError('Network request failed', 0, 'NETWORK_ERROR'), 'Tidak bisa terhubung'],
+    [new ApiError('boom', 502, undefined), 'Tidak bisa terhubung'],
   ])('maps %s to its alert', async (error, title) => {
     login.mockRejectedValue(error);
     renderAt('/login');

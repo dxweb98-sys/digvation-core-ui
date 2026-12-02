@@ -50,8 +50,7 @@ const id = {
   changeEmail: 'Ganti email',
   codeEmpty: 'Isi 6 digit kode dari email.',
   passwordShort: 'Kata sandi baru minimal 12 karakter.',
-  // Not in the design table: the 128 limit of CORE's contract, in the same voice.
-  passwordLong: 'Kata sandi baru maksimal 128 karakter.',
+  passwordLong: COMMON_COPY['id-ID'].maxLength(128), // shared.maxLen
   passwordMismatch: 'Kata sandi belum sama.',
 
   alerts: {
@@ -59,8 +58,7 @@ const id = {
     tooMany: ['Terlalu banyak percobaan', 'Tunggu beberapa menit, lalu coba lagi.'],
     sendFailed: ['Kode belum bisa dikirim', 'Layanan email sedang bermasalah. Coba lagi dalam beberapa menit.'],
     codeInvalid: ['Kode tidak bisa dipakai', 'Kode salah atau sudah kedaluwarsa. Periksa lagi, atau minta kode baru.'],
-    // Added state, pending product-owner confirmation: network failure or unexpected 5xx.
-    unreachable: ['Tidak bisa terhubung ke CORE', 'Periksa koneksi, lalu coba lagi.'],
+    unreachable: ['Tidak bisa terhubung', 'Periksa koneksi internet, lalu coba lagi.'], // lg.netErr
     codeResent: ['Kode baru dikirim', 'Gunakan kode terbaru; kode sebelumnya tidak berlaku lagi.'],
     passwordUpdated: ['Kata sandi diperbarui', 'Silakan masuk dengan kata sandi baru Anda.'],
   },
@@ -116,7 +114,7 @@ const en: SignInCopy = {
   changeEmail: 'Use a different email',
   codeEmpty: 'Enter the 6-digit code from the email.',
   passwordShort: 'The new password needs at least 12 characters.',
-  passwordLong: 'The new password can have at most 128 characters.',
+  passwordLong: COMMON_COPY['en-US'].maxLength(128),
   passwordMismatch: 'The passwords don’t match.',
 
   alerts: {
@@ -124,7 +122,7 @@ const en: SignInCopy = {
     tooMany: ['Too many attempts', 'Wait a few minutes, then try again.'],
     sendFailed: ['Couldn’t send the code', 'The email service is having trouble. Try again in a few minutes.'],
     codeInvalid: ['Code can’t be used', 'The code is wrong or has expired. Check it, or request a new code.'],
-    unreachable: ['Can’t reach CORE', 'Check your connection, then try again.'],
+    unreachable: ['Can’t connect', 'Check the internet connection, then try again.'],
     codeResent: ['New code sent', 'Use the newest code; the previous one no longer works.'],
     passwordUpdated: ['Password updated', 'Sign in with your new password.'],
   },

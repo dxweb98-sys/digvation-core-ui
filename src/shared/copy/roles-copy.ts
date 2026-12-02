@@ -21,7 +21,7 @@ const id = {
   custom: 'Kustom',
   allPermissions: 'Semua izin',
   ofCatalog: (n: number, m: number) => `${n} dari ${m}`,
-  loadFailed: ['Daftar role belum bisa dimuat', 'Periksa koneksi ke CORE, lalu coba lagi.'] as [string, string],
+  loadFailed: ['Daftar role belum bisa dimuat', COMMON_COPY['id-ID'].loadBody] as [string, string], // rp.loadT, shared.loadB
   retry: COMMON_COPY['id-ID'].retry,
 
   actionsFor: (name: string) => `Aksi untuk role ${name}`,
@@ -107,7 +107,7 @@ const id = {
   deactivateMessage: (n: number) =>
     n > 0
       ? `${n} pengguna memakai role ini. Mereka langsung berhenti mendapat izin dari role ini. Role tetap tersimpan untuk riwayat dan bisa diaktifkan lagi.`
-      : 'Belum ada pengguna yang memakai role ini. Role tetap tersimpan untuk riwayat dan bisa diaktifkan kembali.',
+      : 'Belum ada pengguna yang memakai role ini, jadi tidak ada akses yang berubah.', // rp.offNoUsers
   reactivateTitle: (name: string) => `Aktifkan lagi role ${name}?`,
   reactivateMessage: 'Pengguna yang memakai role ini langsung mendapat izinnya lagi.',
   deactivated: (name: string) => `Role ${name} dinonaktifkan.`,
@@ -134,7 +134,7 @@ const en: RolesCopy = {
   custom: 'Custom',
   allPermissions: 'All permissions',
   ofCatalog: (n, m) => `${n} of ${m}`,
-  loadFailed: ['Couldn’t load roles', 'Check the connection to CORE, then try again.'],
+  loadFailed: ['Roles couldn’t be loaded', COMMON_COPY['en-US'].loadBody],
   retry: COMMON_COPY['en-US'].retry,
 
   actionsFor: (name) => `Actions for role ${name}`,
@@ -172,7 +172,7 @@ const en: RolesCopy = {
 
   editorTitle: (name) => `Permissions of ${name}`,
   usedBy: (n) => `${n} users`,
-  notUsed: 'Not used yet',
+  notUsed: 'Not used by any user',
   systemNotice: ['System role', 'Permission changes apply to every user with this role.'],
   chosenCount: (n, m) => `${n} of ${m} permissions chosen`,
   appliesNext: (n) =>
@@ -206,7 +206,7 @@ const en: RolesCopy = {
   created: (name) => `Role ${name} created.`,
 
   editTitle: 'Edit name and description',
-  editDescription: (slug) => `${slug} · slug can’t be changed`,
+  editDescription: (slug) => `${slug} · the slug can’t be changed`,
   save: 'Save',
   updated: (name) => `Role ${name} updated.`,
 
@@ -214,7 +214,7 @@ const en: RolesCopy = {
   deactivateMessage: (n) =>
     n > 0
       ? `${n} users have this role. They stop receiving its permissions right away. The role is kept for history and can be reactivated.`
-      : 'No user has this role yet. The role is kept for history and can be reactivated.',
+      : 'No user has this role, so no access changes.',
   reactivateTitle: (name) => `Reactivate role ${name}?`,
   reactivateMessage: 'Users with this role get its permissions back right away.',
   deactivated: (name) => `Role ${name} deactivated.`,

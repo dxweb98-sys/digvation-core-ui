@@ -1,3 +1,5 @@
+import { AUDIT_EVENT_LABELS } from '../copy/audit-copy';
+
 /**
  * The one place constant values become words. Sentences are Indonesian because
  * operators are Indonesian; CORE vocabulary (client, brand, service, product,
@@ -5,6 +7,8 @@
  * and codes operators actually type stay as they are.
  */
 const LABELS: Record<string, string> = {
+  // Access audit events: au.ev.* of docs/design/10-copy.md.
+  ...AUDIT_EVENT_LABELS['id-ID'],
   ACKNOWLEDGED: 'Diakui',
   ACTIVE: 'Aktif',
   ANNUAL: 'Tahunan',
@@ -43,10 +47,6 @@ const LABELS: Record<string, string> = {
   INFO: 'Info',
   INSTALLATION: 'Instalasi',
   INVENTORY: 'Inventory',
-  INVITATION_ACCEPTED: 'Undangan diterima',
-  INVITATION_CREATED: 'Undangan dibuat',
-  INVITATION_REVOKED: 'Undangan dicabut',
-  INVITATION_REVOKED_DELIVERY_FAILURE: 'Pengiriman undangan gagal',
   IN_PROGRESS: 'Berjalan',
   MAINTENANCE: 'Maintenance',
   MANUAL: 'Manual',
@@ -72,11 +72,6 @@ const LABELS: Record<string, string> = {
   RETIRED: 'Dipensiunkan',
   REVERSE_PROXY: 'Reverse proxy',
   REVOKED: 'Dicabut',
-  ROLE_CREATED: 'Role dibuat',
-  ROLE_DEACTIVATED: 'Role dinonaktifkan',
-  ROLE_PERMISSIONS_UPDATED: 'Permission role diperbarui',
-  ROLE_REACTIVATED: 'Role diaktifkan kembali',
-  ROLE_UPDATED: 'Role diperbarui',
   RUNNING: 'Berjalan',
   SEMI_ANNUAL: 'Enam bulanan',
   SHARED: 'Shared',
@@ -86,12 +81,10 @@ const LABELS: Record<string, string> = {
   STOPPED: 'Berhenti',
   STORAGE: 'Penyimpanan',
   SUCCESS: 'Berhasil',
-  SUPER_ADMIN_ASSIGNED: 'Super Admin diberikan',
   SUSPENDED: 'Ditangguhkan',
   TECHNICAL: 'Teknis',
   TRIAL: 'Trial',
   UNKNOWN: 'Tidak diketahui',
-  USER_ROLES_UPDATED: 'Role user diperbarui',
   WARNING: 'Peringatan',
   WHITE_LABEL: 'White label',
   WORKSHOP: 'Workshop',
