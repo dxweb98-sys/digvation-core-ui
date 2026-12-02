@@ -25,6 +25,8 @@ This folder holds the product owner's approved designs. Each screen is built to 
 | `08-manage.html` | Manage businesses, legal entities, brands and contacts (role cards, brand narrowing) | 2026-11-26 |
 | `09-business-types.html` | Business types master: sidebar group Data master › Jenis usaha, list, add, rename, archive and reactivate | 2026-12-02 |
 | `09-copy.md` | Every ID and EN text of design 09; the copy authority for that screen | 2026-12-02 |
+| `10-access-audit.html` | Access audit: event table, filters (event, target, time, actor), detail dialog per event, names resolved when allowed | 2026-12-02 |
+| `10-copy.md` | Every ID and EN text of design 10, permission labels, and shared texts added after task 09 | 2026-12-02 |
 | `01-06-copy.md` | Every ID and EN text of designs 01–06 (copy revision 2026-12-02); the copy authority for those screens | 2026-12-02 |
 | `07-08-copy.md` | Every ID and EN text of designs 07 and 08, including toasts and dialogs no board shows; the copy authority for both | 2026-11-26 |
 | `digvation-mark.svg` | Digvation logo mark (`fill="currentColor"`) | 2026-11-24 |
