@@ -24,7 +24,8 @@ const id = {
   revoke: 'Cabut undangan',
   giveRoles: 'Beri role',
   viewInUsers: 'Lihat di Pengguna',
-  resend: 'Kirim ulang',
+  resend: 'Kirim ulang', // iv.mResend
+  again: 'Undang lagi', // iv.mAgain (revoked only)
   empty: ['Belum ada undangan', 'Undangan muncul di sini setelah Anda mengundang operator dari halaman Pengguna.'],
   openUsers: 'Buka Pengguna',
   noMatch: ['Tidak ada undangan yang cocok', 'Coba kata kunci atau status lain.'],
@@ -50,6 +51,26 @@ const id = {
     } as Record<string, string>,
     deliveryFailed: ['Undangan tidak terkirim', 'Email gagal dikirim, jadi undangan dibatalkan otomatis. Coba lagi dalam beberapa menit.'],
     sent: (email: string, until: string) => `Undangan dikirim ke ${email}. Berlaku sampai ${until}.`,
+  },
+
+  // Resend of docs/design/11-access-followups.html (B, D37); texts from 11-copy.md.
+  resendDialog: {
+    title: 'Kirim ulang undangan?', // iv.rsT
+    message: (email: string) =>
+      `Email baru dikirim ke ${email} dan berlaku 24 jam. Tautan di email sebelumnya tidak bisa dipakai lagi.`, // iv.rsB
+    cancel: COMMON_COPY['id-ID'].cancel,
+    confirm: 'Kirim ulang', // iv.rsBtn
+    busy: 'Mengirim…', // iv.rsBusy
+    done: (email: string, until: string) => `Undangan dikirim ulang ke ${email}. Berlaku sampai ${until}.`, // iv.resent
+    errors: {
+      INVITATION_DELIVERY_FAILED: [
+        'Email belum terkirim',
+        'Undangan tidak berubah dan tautan sebelumnya masih berlaku. Coba lagi dalam beberapa menit.',
+      ], // iv.srv.resendFail
+      INVITATION_ALREADY_ACCEPTED: ['Status undangan baru saja berubah', 'Muat ulang halaman, lalu coba lagi.'], // iv.srv.changed
+      INVITATION_ALREADY_REVOKED: ['Status undangan baru saja berubah', 'Muat ulang halaman, lalu coba lagi.'],
+      CONFLICT: ['Status undangan baru saja berubah', 'Muat ulang halaman, lalu coba lagi.'],
+    } as Record<string, [string, string]>,
   },
 
   revokeDialog: {
@@ -132,6 +153,7 @@ const en: InvitationsCopy = {
   giveRoles: 'Give roles',
   viewInUsers: 'View in Users',
   resend: 'Resend',
+  again: 'Invite again',
   empty: ['No invitations yet', 'Invitations show up here after you invite an operator from the Users page.'],
   openUsers: 'Open Users',
   noMatch: ['No matching invitations', 'Try another keyword or status.'],
@@ -157,6 +179,25 @@ const en: InvitationsCopy = {
     },
     deliveryFailed: ['Invitation not sent', 'The email couldn’t be delivered, so the invitation was cancelled. Try again in a few minutes.'],
     sent: (email, until) => `Invitation sent to ${email}. Valid until ${until}.`,
+  },
+
+  resendDialog: {
+    title: 'Resend the invitation?',
+    message: (email) =>
+      `A new email goes to ${email} and is valid for 24 hours. The link in the earlier email stops working.`,
+    cancel: COMMON_COPY['en-US'].cancel,
+    confirm: 'Resend',
+    busy: 'Sending…',
+    done: (email, until) => `Invitation resent to ${email}. Valid until ${until}.`,
+    errors: {
+      INVITATION_DELIVERY_FAILED: [
+        'Email not sent yet',
+        'The invitation is unchanged and the earlier link still works. Try again in a few minutes.',
+      ],
+      INVITATION_ALREADY_ACCEPTED: ['The invitation status just changed', 'Reload the page, then try again.'],
+      INVITATION_ALREADY_REVOKED: ['The invitation status just changed', 'Reload the page, then try again.'],
+      CONFLICT: ['The invitation status just changed', 'Reload the page, then try again.'],
+    },
   },
 
   revokeDialog: {

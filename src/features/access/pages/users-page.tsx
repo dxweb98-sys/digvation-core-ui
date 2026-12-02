@@ -1,4 +1,4 @@
-import { DBadge, DDataTable, type TableColumn } from '@digvation/ui';
+import { DBadge, DDataTable, DSelectFilter, type TableColumn } from '@digvation/ui';
 import { AlertCircle, MoreHorizontal, Plus, Search, Shield, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -36,7 +36,8 @@ export function UsersPage() {
   const canInvite = can(PERMISSIONS.USERS_INVITE);
   const canManageRoles = can(PERMISSIONS.USERS_ROLES_MANAGE);
   const canLifecycle = can(PERMISSIONS.USERS_LIFECYCLE_MANAGE);
-  const roles = useRoles(can(PERMISSIONS.ROLES_READ));
+  const canReadRoles = can(PERMISSIONS.ROLES_READ);
+  const roles = useRoles(canReadRoles);
   const pending = usePendingInvitationCount(canInvite);
   const [inviting, setInviting] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
@@ -149,7 +150,17 @@ export function UsersPage() {
   };
 
   const page = users.data;
-  const searching = Boolean(list.state.search.trim());
+  // Spec D39: status (ACTIVE | INACTIVE) and role (one slug) filter the list with search.
+  const status = list.state.filters.status as 'ACTIVE' | 'INACTIVE' | undefined;
+  const role = list.state.filters.role as string | undefined;
+  const statusLabel = (value: 'ACTIVE' | 'INACTIVE') => (value === 'ACTIVE' ? copy.active : copy.inactive);
+  const filtered = Boolean(status || role);
+  const searching = Boolean(list.state.search.trim()) || filtered;
+  const clearFilters = () => {
+    list.setSearch('');
+    list.setFilter('status', 'ALL');
+    list.setFilter('role', 'ALL');
+  };
   const empty = users.isError ? (
     <StateBlock
       danger
@@ -168,8 +179,8 @@ export function UsersPage() {
       title={copy.noMatch[0]}
       body={copy.noMatch[1]}
       action={
-        <AppAction tone="secondary" onClick={() => list.setSearch('')}>
-          {copy.clearSearch}
+        <AppAction tone="secondary" onClick={filtered ? clearFilters : () => list.setSearch('')}>
+          {filtered ? copy.clearFilters : copy.clearSearch}
         </AppAction>
       }
     />
@@ -197,10 +208,37 @@ export function UsersPage() {
           searchable
           searchPlaceholder={copy.search}
           {...list.tableProps}
+          filters={
+            <>
+              <DSelectFilter
+                label={copy.statusFilter}
+                options={[
+                  { value: 'ALL', label: copy.allStatuses },
+                  { value: 'ACTIVE', label: copy.active },
+                  { value: 'INACTIVE', label: copy.inactive },
+                ]}
+                value={status ?? 'ALL'}
+                onChange={(value) => list.setFilter('status', value ? String(value) : 'ALL')}
+              />
+              {canReadRoles ? (
+                <DSelectFilter
+                  label={copy.roleFilter}
+                  options={[
+                    { value: 'ALL', label: copy.allRoles },
+                    ...(roles.data ?? []).map((item) => ({ value: item.slug, label: item.name })),
+                  ]}
+                  value={role ?? 'ALL'}
+                  onChange={(value) => list.setFilter('role', value ? String(value) : 'ALL')}
+                />
+              ) : null}
+            </>
+          }
           headerActions={
             page ? (
               <span className="users-meta">
                 {copy.total(page.pagination.total)}
+                {status ? copy.activeFilter(copy.statusFilter, statusLabel(status)) : null}
+                {role ? copy.activeFilter(copy.roleFilter, roleName.get(role) ?? role) : null}
                 {canInvite && pending > 0 ? (
                   <>
                     {' · '}

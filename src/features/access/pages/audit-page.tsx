@@ -19,6 +19,7 @@ import {
   auditTargetTypeLabel,
   metaString,
   metaStrings,
+  permissionChanges,
   rangeStart,
   roleChanges,
   type AuditRange,
@@ -38,13 +39,19 @@ function summary(item: AuditItem, names: AuditNames, copy: ReturnType<typeof use
       const change = roleChanges(meta);
       return `${roles(change.before)} → ${roles(change.after)}`;
     }
-    case 'ROLE_PERMISSIONS_UPDATED':
+    case 'ROLE_PERMISSIONS_UPDATED': {
+      const change = permissionChanges(meta);
+      return change.recorded
+        ? copy.permissionDiff(change.added.length, change.removed.length)
+        : copy.permissionCount(change.after.length);
+    }
     case 'ROLE_CREATED':
       return copy.permissionCount(metaStrings(meta, 'permission_slugs').length);
     case 'USER_DEACTIVATED':
     case 'USER_REACTIVATED':
       return metaString(meta, 'reason') ?? '—';
     case 'INVITATION_CREATED':
+    case 'INVITATION_RESENT':
       return copy.validUntilSummary(formatInstant(metaString(meta, 'expires_at')));
     case 'INVITATION_REVOKED_DELIVERY_FAILURE':
       return copy.deliveryFailed;

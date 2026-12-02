@@ -1,7 +1,7 @@
 import { COMMON_COPY } from './common-copy';
 import { useDisplayLocale, type DisplayLocale } from '../format/locale';
 
-/** The 14 events CORE records (core-v2 audit.record and the two CLI writers), in the filter's order. */
+/** The 15 events CORE records (core-v2 audit.record and the two CLI writers), in the filter's order. */
 export const AUDIT_EVENTS = [
   'USER_ROLES_UPDATED',
   'ROLE_PERMISSIONS_UPDATED',
@@ -12,6 +12,7 @@ export const AUDIT_EVENTS = [
   'USER_DEACTIVATED',
   'USER_REACTIVATED',
   'INVITATION_CREATED',
+  'INVITATION_RESENT',
   'INVITATION_ACCEPTED',
   'INVITATION_REVOKED',
   'INVITATION_REVOKED_DELIVERY_FAILURE',
@@ -36,6 +37,7 @@ export const AUDIT_EVENT_LABELS: Record<DisplayLocale, Record<AuditEvent, string
     USER_DEACTIVATED: 'Pengguna dinonaktifkan',
     USER_REACTIVATED: 'Pengguna diaktifkan lagi',
     INVITATION_CREATED: 'Undangan dibuat',
+    INVITATION_RESENT: 'Undangan dikirim ulang', // design 11
     INVITATION_ACCEPTED: 'Undangan diterima',
     INVITATION_REVOKED: 'Undangan dicabut',
     INVITATION_REVOKED_DELIVERY_FAILURE: 'Undangan batal: email gagal terkirim',
@@ -52,6 +54,7 @@ export const AUDIT_EVENT_LABELS: Record<DisplayLocale, Record<AuditEvent, string
     USER_DEACTIVATED: 'User deactivated',
     USER_REACTIVATED: 'User reactivated',
     INVITATION_CREATED: 'Invitation created',
+    INVITATION_RESENT: 'Invitation resent',
     INVITATION_ACCEPTED: 'Invitation accepted',
     INVITATION_REVOKED: 'Invitation revoked',
     INVITATION_REVOKED_DELIVERY_FAILURE: 'Invitation cancelled: email not delivered',
@@ -83,6 +86,10 @@ const id = {
   short: (head: string) => `${head}…`, // au.userShort
   noRole: 'Tanpa role', // au.noRole
   permissionCount: (n: number) => `${n} izin`, // au.nPerm
+  // au.permDiff (design 11): a zero part is dropped; both zero is "Tanpa perubahan izin".
+  permissionDiff: (added: number, removed: number) =>
+    [added ? `+${added} izin` : '', removed ? `−${removed} izin` : ''].filter(Boolean).join(', ') || 'Tanpa perubahan izin',
+  noPreviousPermissions: 'Izin sebelumnya tidak tercatat (catatan sebelum v1.28).', // au.noPrevPerms
   validUntilSummary: (at: string) => `Berlaku sampai ${at}`, // au.validUntil
   deliveryFailed: 'Email undangan gagal terkirim', // au.deliveryFail
   bootstrap: 'Penyiapan awal', // au.src.bootstrap
@@ -140,6 +147,10 @@ const en: AuditCopy = {
   short: (head) => `${head}…`,
   noRole: 'No role',
   permissionCount: (n) => `${n} permissions`,
+  permissionDiff: (added, removed) =>
+    [added ? `+${added} permissions` : '', removed ? `−${removed} permissions` : ''].filter(Boolean).join(', ') ||
+    'No permission change',
+  noPreviousPermissions: 'Earlier permissions were not recorded (entries before v1.28).',
   validUntilSummary: (at) => `Valid until ${at}`,
   deliveryFailed: 'The invitation email was not delivered',
   bootstrap: 'Initial setup',

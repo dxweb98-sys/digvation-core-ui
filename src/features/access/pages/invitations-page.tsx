@@ -1,12 +1,12 @@
 import { DBadge, DConfirmDialog, DDataTable, DSelectFilter, useToast, type TableColumn } from '@digvation/ui';
-import { AlertCircle, Mail, MoreHorizontal, Search, Shield, Users, XCircle } from 'lucide-react';
+import { AlertCircle, Mail, MoreHorizontal, RefreshCw, Search, Shield, Users, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isApiError } from '../../../shared/api/api-error';
 import { friendlyErrorMessage } from '../../../shared/api/error-messages';
 import { useApiMutation } from '../../../shared/api/use-api-mutation';
 import { AppAction } from '../../../shared/ui/app-action';
-import { AppMenu, AppMenuItem } from '../../../shared/ui/app-menu';
+import { AppMenu, AppMenuItem, AppMenuSeparator } from '../../../shared/ui/app-menu';
 import { Page, PageHeader } from '../../../shared/ui/page';
 import { closeAndRefocus } from '../../../shared/ui/row-actions-focus';
 import { StateBlock } from '../../../shared/ui/state-block';
@@ -18,6 +18,7 @@ import { accessApi, type Invitation, type User } from '../access-api';
 import { accessKeys, useInvitations } from '../access-queries';
 import { ChangeRolesDialog } from '../components/change-roles-dialog';
 import { InviteUserDialog } from '../components/invite-user-dialog';
+import { ResendInvitationDialog } from '../components/resend-invitation-dialog';
 import { useInvitationsCopy } from '../../../shared/copy/invitations-copy';
 import { validityText } from '../invitation-rules';
 import './users-page.css';
@@ -47,6 +48,7 @@ export function InvitationsPage() {
 
   const [inviting, setInviting] = useState<{ email: string; rowId?: string } | null>(null);
   const [revoking, setRevoking] = useState<Invitation | null>(null);
+  const [resending, setResending] = useState<Invitation | null>(null);
   const [roleTarget, setRoleTarget] = useState<{ user: User; rowId: string } | null>(null);
 
   const status = list.state.filters.status as Status | undefined;
@@ -128,9 +130,18 @@ export function InvitationsPage() {
   ];
 
   const rowActions = (invitation: Invitation) => {
+    // Menus per status (design 11, B): pending resends or revokes, expired resends,
+    // revoked invites the email again, accepted keeps its own items.
+    const resendItem = (
+      <AppMenuItem key="resend" icon={<RefreshCw size={16} aria-hidden="true" />} onSelect={() => setResending(invitation)}>
+        {copy.resend}
+      </AppMenuItem>
+    );
     const items =
       invitation.status === 'pending'
         ? [
+            resendItem,
+            <AppMenuSeparator key="separator" />,
             <AppMenuItem key="revoke" danger icon={<XCircle size={16} aria-hidden="true" />} onSelect={() => setRevoking(invitation)}>
               {copy.revoke}
             </AppMenuItem>,
@@ -152,15 +163,17 @@ export function InvitationsPage() {
                 </AppMenuItem>
               ) : null,
             ].filter(Boolean)
-          : [
-              <AppMenuItem
-                key="again"
-                icon={<Mail size={16} aria-hidden="true" />}
-                onSelect={() => setInviting({ email: invitation.email, rowId: invitation.id })}
-              >
-                {copy.resend}
-              </AppMenuItem>,
-            ];
+          : invitation.status === 'expired'
+            ? [resendItem]
+            : [
+                <AppMenuItem
+                  key="again"
+                  icon={<Mail size={16} aria-hidden="true" />}
+                  onSelect={() => setInviting({ email: invitation.email, rowId: invitation.id })}
+                >
+                  {copy.again}
+                </AppMenuItem>,
+              ];
     if (!items.length) return null;
     return (
       <AppMenu
@@ -287,6 +300,11 @@ export function InvitationsPage() {
         open={inviting !== null}
         email={inviting?.email}
         onClose={() => closeAndRefocus(inviting?.rowId, () => setInviting(null))}
+      />
+
+      <ResendInvitationDialog
+        invitation={resending}
+        onClose={() => closeAndRefocus(resending?.id, () => setResending(null))}
       />
 
       <DConfirmDialog

@@ -36,12 +36,15 @@ export const SUPER_ADMIN_ROLE = 'SUPER_ADMIN';
 
 export type AuthorizationSnapshot = Dto<'AuthorizationSnapshotDto'>;
 
+/** What a permission check reads from the snapshot. */
+type PermissionSource = Pick<AuthorizationSnapshot, 'roles' | 'permissions'>;
+
 /**
  * Whether the snapshot from GET /authorization/me allows a permission. It only
  * decides which controls are offered; CORE still enforces every request.
  */
 export function hasPermission(
-  snapshot: AuthorizationSnapshot | undefined,
+  snapshot: PermissionSource | undefined,
   permission: Permission,
 ): boolean {
   if (!snapshot) return false;
@@ -50,7 +53,7 @@ export function hasPermission(
 
 /** Any of the given permissions; an empty list is always allowed. */
 export function hasAnyPermission(
-  snapshot: AuthorizationSnapshot | undefined,
+  snapshot: PermissionSource | undefined,
   permissions: readonly Permission[],
 ): boolean {
   return permissions.length === 0 || permissions.some((item) => hasPermission(snapshot, item));

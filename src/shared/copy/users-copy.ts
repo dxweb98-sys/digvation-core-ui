@@ -10,6 +10,13 @@ const id = {
   total: (n: number) => `${n} pengguna`,
   pending: (n: number) => `${n} undangan tertunda`,
   clearSearch: 'Hapus pencarian',
+  // Filters of docs/design/11-access-followups.html (A, D39); texts from 11-copy.md.
+  statusFilter: 'Status', // us.fStatus
+  roleFilter: 'Role', // us.fRole
+  allStatuses: 'Semua status', // us.allStatus
+  allRoles: 'Semua role', // us.allRoles
+  activeFilter: (filter: string, value: string) => ` · ${filter}: ${value}`,
+  clearFilters: 'Hapus filter', // iv.clear, au.clear
   columns: { user: 'Pengguna', username: 'Username', roles: 'Role', status: 'Status', created: 'Dibuat' },
   you: 'Anda',
   noRole: 'Tanpa role',
@@ -96,6 +103,12 @@ const en: UsersCopy = {
   total: (n) => `${n} users`,
   pending: (n) => `${n} pending invitations`,
   clearSearch: 'Clear search',
+  statusFilter: 'Status',
+  roleFilter: 'Role',
+  allStatuses: 'All statuses',
+  allRoles: 'All roles',
+  activeFilter: (filter: string, value: string) => ` · ${filter}: ${value}`,
+  clearFilters: 'Clear filters',
   columns: { user: 'User', username: 'Username', roles: 'Roles', status: 'Status', created: 'Created' },
   you: 'You',
   noRole: 'No role',

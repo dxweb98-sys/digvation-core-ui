@@ -28,6 +28,8 @@ export function usePermissions() {
     refetching: snapshot.isFetching,
     /** Role slugs of the signed-in operator. */
     roles: snapshot.data?.roles ?? [],
+    /** The same roles with their names, in the same order (core-v2 D40). */
+    roleDetails: snapshot.data?.role_details ?? [],
     /** Permission codes of the signed-in operator; `*` for a Super Admin. */
     permissions: snapshot.data?.permissions ?? [],
     can: (permission: Permission) => hasPermission(snapshot.data, permission),

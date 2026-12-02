@@ -34,6 +34,9 @@ export const accessApi = {
   revokeInvitation: (invitationId: string) =>
     api.delete<Dto<'InvitationRevokedDto'>>(`/invitations/${seg(invitationId)}`),
 
+  resendInvitation: (invitationId: string) =>
+    api.post<Dto<'InvitationResentDto'>>(`/invitations/${seg(invitationId)}/resend`),
+
   audit: (query: Query) => api.list<AuditItem>('/authorization/audit-logs', query),
 
   updateProfile: (body: Dto<'UpdateProfileDto'>) =>

@@ -54,7 +54,7 @@ export interface paths {
         get?: never;
         /**
          * Change authenticated user password
-         * @description Changes the password and revokes all existing refresh sessions.
+         * @description Changes the password and revokes all existing refresh sessions. A wrong current password answers 400 CURRENT_PASSWORD_INVALID and revokes nothing; 401 means a missing or invalid session.
          */
         put: operations["AuthController.changePassword"];
         post?: never;
@@ -634,6 +634,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invitations/{invitationId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend a pending or expired invitation
+         * @description Rotates the token, sets expires_at to now plus the invitation TTL and emails the new link. Only the inviter or a Super Admin resends. Accepted or revoked invitations answer 409. When the email cannot be delivered the answer is 503 INVITATION_DELIVERY_FAILED and the invitation keeps its token and expiry.
+         */
+        post: operations["InvitationController.resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/permissions": {
         parameters: {
             query?: never;
@@ -725,7 +745,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List users with their roles */
+        /**
+         * List users with their roles
+         * @description Optional filters: status (ACTIVE | INACTIVE, mapped to is_active) and role (one role slug), combinable with search and paging.
+         */
         get: operations["UserController.listUsers"];
         put?: never;
         post?: never;
@@ -926,6 +949,8 @@ export interface components {
              *     ]
              */
             roles: string[];
+            /** @description The roles of `roles` with their names, in the same order. */
+            role_details: components["schemas"]["RoleDetailDto"][];
             /**
              * @example [
              *       "users.read",
@@ -1496,7 +1521,7 @@ export interface components {
          * @description Stable code; clients branch on it. Codes are never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "CONFLICT" | "BUSINESS_RULE_VIOLATION" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "RESOURCE_CONFLICT" | "RELATION_CONFLICT" | "RELATION_CONSTRAINT_VIOLATION" | "RESOURCE_NOT_FOUND" | "TRANSACTION_RETRY_EXHAUSTED" | "DATABASE_VALUE_TOO_LONG" | "DATABASE_NULL_CONSTRAINT" | "DATABASE_REQUIRED_VALUE_MISSING" | "DATABASE_REQUIRED_ARGUMENT_MISSING" | "DATABASE_CONNECTION_TIMEOUT" | "DATABASE_VALIDATION_ERROR" | "DATABASE_ERROR" | "USER_NOT_FOUND" | "USER_INVALID_TRANSITION" | "USER_SELF_DEACTIVATION" | "USER_STATUS_FORBIDDEN" | "PRODUCT_NOT_FOUND" | "PRODUCT_CODE_CONFLICT" | "PRODUCT_INVALID_TRANSITION" | "PRODUCT_FEATURES_NOT_RETIRED" | "PRODUCT_MANIFEST_FORMAT_LOCKED" | "BASE_DOMAIN_NOT_FOUND" | "BASE_DOMAIN_CODE_CONFLICT" | "BASE_DOMAIN_INVALID_TRANSITION" | "APPLICATION_NOT_FOUND" | "APPLICATION_CODE_CONFLICT" | "APPLICATION_INVALID_TRANSITION" | "CAPABILITY_NOT_FOUND" | "CAPABILITY_CODE_CONFLICT" | "CAPABILITY_INVALID_TRANSITION" | "CATALOG_ITEM_NOT_ACTIVE" | "FEATURE_NOT_FOUND" | "FEATURE_CODE_CONFLICT" | "FEATURE_INVALID_TRANSITION" | "PRODUCT_CAPABILITY_NOT_FOUND" | "PRODUCT_CAPABILITY_ALREADY_LINKED" | "PRODUCT_CAPABILITY_RETIRED" | "ADD_ON_NOT_FOUND" | "ADD_ON_CODE_CONFLICT" | "ADD_ON_INVALID_TRANSITION" | "ADD_ON_GRANT_INVALID" | "ADD_ON_GRANT_REQUIRED" | "PRICE_NOT_FOUND" | "RELEASE_NOT_FOUND" | "RELEASE_VERSION_CONFLICT" | "RELEASE_INVALID_TRANSITION" | "RELEASE_NOT_EDITABLE" | "RELEASE_ARTIFACT_REQUIRED" | "RELEASE_TARGETED" | "MANIFEST_FORMAT_UNKNOWN" | "MANIFEST_KEY_INVALID" | "MANIFEST_KEY_CONFLICT" | "MANIFEST_MAPPING_NOT_FOUND" | "MANIFEST_MAPPING_INCOMPLETE" | "SERVICE_NOT_FOUND" | "SERVICE_ALREADY_EXISTS" | "SERVICE_INVALID_TRANSITION" | "SERVICE_CLOSED" | "SERVICE_CLIENT_NOT_ACTIVE" | "SERVICE_BRAND_NOT_ACTIVE" | "SERVICE_PRODUCT_NOT_ACTIVE" | "SERVICE_FEATURE_INVALID" | "SERVICE_ADD_ON_INVALID" | "CLIENT_ADD_ON_NOT_FOUND" | "CLIENT_ADD_ON_ALREADY_HELD" | "CLIENT_ADD_ON_INVALID_TRANSITION" | "CLIENT_HAS_OPEN_SERVICES" | "BRAND_HAS_OPEN_SERVICES" | "PRODUCT_HAS_OPEN_SERVICES" | "PRODUCT_HOSTED" | "FEATURE_IN_USE" | "ADD_ON_IN_USE" | "ROLE_NOT_FOUND" | "ROLE_NOT_ASSIGNABLE" | "ROLE_SLUG_CONFLICT" | "ROLE_SYSTEM_IMMUTABLE" | "ROLE_INACTIVE" | "ROLE_ASSIGNMENT_FORBIDDEN" | "LAST_SUPER_ADMIN" | "PERMISSION_NOT_FOUND" | "PERMISSION_NOT_GRANTABLE" | "USER_IDENTITY_CONFLICT" | "INVITATION_NOT_FOUND" | "INVITATION_ACCESS_FORBIDDEN" | "INVITATION_INVALID" | "INVITATION_ALREADY_ACCEPTED" | "INVITATION_ALREADY_REVOKED" | "INVITATION_EMAIL_REGISTERED" | "INVITATION_EMAIL_PENDING" | "INVITATION_DELIVERY_FAILED" | "AUTH_CSRF_INVALID" | "CLIENT_NOT_FOUND" | "CLIENT_ARCHIVED" | "CLIENT_INVALID_TRANSITION" | "BRAND_NOT_FOUND" | "BRAND_NAME_CONFLICT" | "BRAND_INVALID_TRANSITION" | "BUSINESS_NOT_FOUND" | "BUSINESS_NOT_EMPTY" | "BUSINESS_ALIAS_CONFLICT" | "CLIENT_CONTACT_NOT_FOUND" | "CLIENT_CONTACT_BRAND_MISMATCH" | "CLIENT_CONTACT_BUSINESS_MISMATCH" | "CLIENT_CONTACT_EMAIL_REQUIRED" | "LEGAL_ENTITY_NOT_FOUND" | "LEGAL_ENTITY_ARCHIVED" | "LEGAL_ENTITY_INVALID_TRANSITION" | "LEGAL_ENTITY_IN_USE" | "BUSINESS_TYPE_NOT_FOUND" | "BUSINESS_TYPE_CODE_CONFLICT" | "BUSINESS_TYPE_INVALID_TRANSITION" | "BUSINESS_TYPE_IN_USE" | "CLIENT_PRIMARY_CONTACT_PROTECTED" | "SERVICE_PIC_INVALID" | "SERVICE_HOSTED" | "HOST_NOT_FOUND" | "HOST_CODE_CONFLICT" | "HOST_INVALID_TRANSITION" | "HOST_RETIRED" | "HOST_IN_USE" | "HOST_CREDENTIAL_ALREADY_ACTIVE" | "HOST_CREDENTIAL_NOT_FOUND" | "HOST_CREDENTIAL_SCOPE_MISSING" | "INSTALLATION_NOT_FOUND" | "INSTALLATION_CODE_CONFLICT" | "INSTALLATION_INVALID_TRANSITION" | "INSTALLATION_DECOMMISSIONED" | "INSTALLATION_HOST_NOT_ACTIVE" | "INSTALLATION_OWNER_REQUIRED" | "INSTALLATION_OWNER_NOT_ALLOWED" | "INSTALLATION_MODE_MISMATCH" | "INSTALLATION_SERVICE_INVALID" | "INSTALLATION_SERVICE_ALREADY_HOSTED" | "INSTALLATION_SERVICE_HOSTED_ELSEWHERE" | "INSTALLATION_PRODUCT_NOT_ACTIVE" | "INSTALLATION_PRODUCT_ALREADY_HOSTED" | "INSTALLATION_PRODUCT_NOT_HOSTED" | "INSTALLATION_RELEASE_INVALID" | "INSTALLATION_NOT_READY" | "INSTALLATION_GO_LIVE_INVALID" | "INSTALLATION_ITEM_INVALID" | "INSTALLATION_ITEM_ALREADY_ENABLED" | "INSTALLATION_OVERRIDE_REASON_REQUIRED" | "INSTALLATION_ITEM_NOT_FOUND" | "INSTALLATION_SERVICE_NOT_HOSTED" | "INSTALLATION_LAST_SERVICE" | "INSTALLATION_HOST_UNCHANGED" | "INSTALLATION_GO_LIVE_LOCKED" | "CONTRACT_NOT_FOUND" | "CONTRACT_ALREADY_EXISTS" | "CONTRACT_SERVICE_NOT_OPEN" | "CONTRACT_INVALID_TRANSITION" | "CONTRACT_CLOSED" | "CONTRACT_CANCEL_INVALID" | "CONTRACT_TERM_NOT_FOUND" | "CONTRACT_TERM_NOT_EDITABLE" | "CONTRACT_TERM_INVALID" | "CONTRACT_TERM_OVERLAP" | "CONTRACT_TERM_INVALID_TRANSITION" | "CONTRACT_ADJUSTMENT_REASON_REQUIRED" | "CONTRACT_PRICE_CHANGE_REASON_REQUIRED" | "CONTRACT_ONE_OFF_CHARGE_NOT_FOUND" | "CONTRACT_ADD_ON_NOT_FOUND" | "CONTRACT_ADD_ON_ALREADY_EXISTS" | "CONTRACT_ADD_ON_INVALID" | "MANIFEST_REVISION_NOT_FOUND" | "MANIFEST_REVISION_NOT_DRAFT" | "MANIFEST_FORMAT_NOT_HOSTED" | "MANIFEST_RENDER_CONFLICT" | "MANIFEST_RENDER_INVALID" | "MANIFEST_CONTENT_INVALID" | "MANIFEST_REMOVAL_NOT_CONFIRMED" | "MANIFEST_IMPORT_MISMATCH" | "DEPLOYMENT_NOT_FOUND" | "DEPLOYMENT_ALREADY_OPEN" | "DEPLOYMENT_IDEMPOTENCY_CONFLICT" | "DEPLOYMENT_TARGET_MISSING" | "DEPLOYMENT_MANIFEST_REQUIRED" | "DEPLOYMENT_INVALID_TRANSITION" | "DEPLOYMENT_REPORT_INVALID" | "BILLING_SETTINGS_INVALID" | "BILLING_SETTINGS_REQUIRED" | "INVOICE_NOT_FOUND" | "INVOICE_NOT_DRAFT" | "INVOICE_LINE_NOT_FOUND" | "INVOICE_EMPTY" | "INVOICE_TOTAL_NEGATIVE" | "INVOICE_BILLING_CONTACT_MISSING" | "INVOICE_NOT_EMPTY" | "INVOICE_BRAND_INVALID" | "INVOICE_NOT_SENDABLE" | "INVOICE_SEND_FAILED" | "INVOICE_SOURCE_EXCLUSION_NOT_FOUND" | "INVOICE_NOT_VOIDABLE" | "INVOICE_HAS_ALLOCATIONS" | "INVOICE_HAS_CREDIT_NOTES" | "PAYMENT_NOT_FOUND" | "PAYMENT_NOT_RECORDED" | "PAYMENT_ALLOCATION_NOT_FOUND" | "PAYMENT_ALLOCATION_CLIENT_MISMATCH" | "PAYMENT_ALLOCATION_CURRENCY_MISMATCH" | "PAYMENT_ALLOCATION_INVOICE_NOT_OPEN" | "PAYMENT_ALLOCATION_EXCEEDS_BALANCE" | "PAYMENT_ALLOCATION_EXCEEDS_UNALLOCATED" | "PAYMENT_PROOF_INVALID" | "PAYMENT_PROOF_EXISTS" | "PAYMENT_PROOF_NOT_FOUND" | "CREDIT_NOTE_NOT_FOUND" | "CREDIT_NOTE_INVOICE_NOT_OPEN" | "CREDIT_NOTE_EXCEEDS_BALANCE" | "CREDIT_NOTE_SEND_FAILED" | "CLIENT_HAS_UNSETTLED_INVOICES" | "CLIENT_HAS_CREDIT" | "BRAND_HAS_UNSETTLED_INVOICES" | "TELEMETRY_COLLECTED_AT_IN_FUTURE" | "TELEMETRY_INVALID" | "PAYLOAD_TOO_LARGE";
+        ErrorCode: "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "CONFLICT" | "BUSINESS_RULE_VIOLATION" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "RESOURCE_CONFLICT" | "RELATION_CONFLICT" | "RELATION_CONSTRAINT_VIOLATION" | "RESOURCE_NOT_FOUND" | "TRANSACTION_RETRY_EXHAUSTED" | "DATABASE_VALUE_TOO_LONG" | "DATABASE_NULL_CONSTRAINT" | "DATABASE_REQUIRED_VALUE_MISSING" | "DATABASE_REQUIRED_ARGUMENT_MISSING" | "DATABASE_CONNECTION_TIMEOUT" | "DATABASE_VALIDATION_ERROR" | "DATABASE_ERROR" | "USER_NOT_FOUND" | "USER_INVALID_TRANSITION" | "USER_SELF_DEACTIVATION" | "USER_STATUS_FORBIDDEN" | "PRODUCT_NOT_FOUND" | "PRODUCT_CODE_CONFLICT" | "PRODUCT_INVALID_TRANSITION" | "PRODUCT_FEATURES_NOT_RETIRED" | "PRODUCT_MANIFEST_FORMAT_LOCKED" | "BASE_DOMAIN_NOT_FOUND" | "BASE_DOMAIN_CODE_CONFLICT" | "BASE_DOMAIN_INVALID_TRANSITION" | "APPLICATION_NOT_FOUND" | "APPLICATION_CODE_CONFLICT" | "APPLICATION_INVALID_TRANSITION" | "CAPABILITY_NOT_FOUND" | "CAPABILITY_CODE_CONFLICT" | "CAPABILITY_INVALID_TRANSITION" | "CATALOG_ITEM_NOT_ACTIVE" | "FEATURE_NOT_FOUND" | "FEATURE_CODE_CONFLICT" | "FEATURE_INVALID_TRANSITION" | "PRODUCT_CAPABILITY_NOT_FOUND" | "PRODUCT_CAPABILITY_ALREADY_LINKED" | "PRODUCT_CAPABILITY_RETIRED" | "ADD_ON_NOT_FOUND" | "ADD_ON_CODE_CONFLICT" | "ADD_ON_INVALID_TRANSITION" | "ADD_ON_GRANT_INVALID" | "ADD_ON_GRANT_REQUIRED" | "PRICE_NOT_FOUND" | "RELEASE_NOT_FOUND" | "RELEASE_VERSION_CONFLICT" | "RELEASE_INVALID_TRANSITION" | "RELEASE_NOT_EDITABLE" | "RELEASE_ARTIFACT_REQUIRED" | "RELEASE_TARGETED" | "MANIFEST_FORMAT_UNKNOWN" | "MANIFEST_KEY_INVALID" | "MANIFEST_KEY_CONFLICT" | "MANIFEST_MAPPING_NOT_FOUND" | "MANIFEST_MAPPING_INCOMPLETE" | "SERVICE_NOT_FOUND" | "SERVICE_ALREADY_EXISTS" | "SERVICE_INVALID_TRANSITION" | "SERVICE_CLOSED" | "SERVICE_CLIENT_NOT_ACTIVE" | "SERVICE_BRAND_NOT_ACTIVE" | "SERVICE_PRODUCT_NOT_ACTIVE" | "SERVICE_FEATURE_INVALID" | "SERVICE_ADD_ON_INVALID" | "CLIENT_ADD_ON_NOT_FOUND" | "CLIENT_ADD_ON_ALREADY_HELD" | "CLIENT_ADD_ON_INVALID_TRANSITION" | "CLIENT_HAS_OPEN_SERVICES" | "BRAND_HAS_OPEN_SERVICES" | "PRODUCT_HAS_OPEN_SERVICES" | "PRODUCT_HOSTED" | "FEATURE_IN_USE" | "ADD_ON_IN_USE" | "ROLE_NOT_FOUND" | "ROLE_NOT_ASSIGNABLE" | "ROLE_SLUG_CONFLICT" | "ROLE_SYSTEM_IMMUTABLE" | "ROLE_INACTIVE" | "ROLE_ASSIGNMENT_FORBIDDEN" | "LAST_SUPER_ADMIN" | "PERMISSION_NOT_FOUND" | "PERMISSION_NOT_GRANTABLE" | "USER_IDENTITY_CONFLICT" | "INVITATION_NOT_FOUND" | "INVITATION_ACCESS_FORBIDDEN" | "INVITATION_INVALID" | "INVITATION_ALREADY_ACCEPTED" | "INVITATION_ALREADY_REVOKED" | "INVITATION_EMAIL_REGISTERED" | "INVITATION_EMAIL_PENDING" | "INVITATION_DELIVERY_FAILED" | "AUTH_CSRF_INVALID" | "CURRENT_PASSWORD_INVALID" | "CLIENT_NOT_FOUND" | "CLIENT_ARCHIVED" | "CLIENT_INVALID_TRANSITION" | "BRAND_NOT_FOUND" | "BRAND_NAME_CONFLICT" | "BRAND_INVALID_TRANSITION" | "BUSINESS_NOT_FOUND" | "BUSINESS_NOT_EMPTY" | "BUSINESS_ALIAS_CONFLICT" | "CLIENT_CONTACT_NOT_FOUND" | "CLIENT_CONTACT_BRAND_MISMATCH" | "CLIENT_CONTACT_BUSINESS_MISMATCH" | "CLIENT_CONTACT_EMAIL_REQUIRED" | "LEGAL_ENTITY_NOT_FOUND" | "LEGAL_ENTITY_ARCHIVED" | "LEGAL_ENTITY_INVALID_TRANSITION" | "LEGAL_ENTITY_IN_USE" | "BUSINESS_TYPE_NOT_FOUND" | "BUSINESS_TYPE_CODE_CONFLICT" | "BUSINESS_TYPE_INVALID_TRANSITION" | "BUSINESS_TYPE_IN_USE" | "CLIENT_PRIMARY_CONTACT_PROTECTED" | "SERVICE_PIC_INVALID" | "SERVICE_HOSTED" | "HOST_NOT_FOUND" | "HOST_CODE_CONFLICT" | "HOST_INVALID_TRANSITION" | "HOST_RETIRED" | "HOST_IN_USE" | "HOST_CREDENTIAL_ALREADY_ACTIVE" | "HOST_CREDENTIAL_NOT_FOUND" | "HOST_CREDENTIAL_SCOPE_MISSING" | "INSTALLATION_NOT_FOUND" | "INSTALLATION_CODE_CONFLICT" | "INSTALLATION_INVALID_TRANSITION" | "INSTALLATION_DECOMMISSIONED" | "INSTALLATION_HOST_NOT_ACTIVE" | "INSTALLATION_OWNER_REQUIRED" | "INSTALLATION_OWNER_NOT_ALLOWED" | "INSTALLATION_MODE_MISMATCH" | "INSTALLATION_SERVICE_INVALID" | "INSTALLATION_SERVICE_ALREADY_HOSTED" | "INSTALLATION_SERVICE_HOSTED_ELSEWHERE" | "INSTALLATION_PRODUCT_NOT_ACTIVE" | "INSTALLATION_PRODUCT_ALREADY_HOSTED" | "INSTALLATION_PRODUCT_NOT_HOSTED" | "INSTALLATION_RELEASE_INVALID" | "INSTALLATION_NOT_READY" | "INSTALLATION_GO_LIVE_INVALID" | "INSTALLATION_ITEM_INVALID" | "INSTALLATION_ITEM_ALREADY_ENABLED" | "INSTALLATION_OVERRIDE_REASON_REQUIRED" | "INSTALLATION_ITEM_NOT_FOUND" | "INSTALLATION_SERVICE_NOT_HOSTED" | "INSTALLATION_LAST_SERVICE" | "INSTALLATION_HOST_UNCHANGED" | "INSTALLATION_GO_LIVE_LOCKED" | "CONTRACT_NOT_FOUND" | "CONTRACT_ALREADY_EXISTS" | "CONTRACT_SERVICE_NOT_OPEN" | "CONTRACT_INVALID_TRANSITION" | "CONTRACT_CLOSED" | "CONTRACT_CANCEL_INVALID" | "CONTRACT_TERM_NOT_FOUND" | "CONTRACT_TERM_NOT_EDITABLE" | "CONTRACT_TERM_INVALID" | "CONTRACT_TERM_OVERLAP" | "CONTRACT_TERM_INVALID_TRANSITION" | "CONTRACT_ADJUSTMENT_REASON_REQUIRED" | "CONTRACT_PRICE_CHANGE_REASON_REQUIRED" | "CONTRACT_ONE_OFF_CHARGE_NOT_FOUND" | "CONTRACT_ADD_ON_NOT_FOUND" | "CONTRACT_ADD_ON_ALREADY_EXISTS" | "CONTRACT_ADD_ON_INVALID" | "MANIFEST_REVISION_NOT_FOUND" | "MANIFEST_REVISION_NOT_DRAFT" | "MANIFEST_FORMAT_NOT_HOSTED" | "MANIFEST_RENDER_CONFLICT" | "MANIFEST_RENDER_INVALID" | "MANIFEST_CONTENT_INVALID" | "MANIFEST_REMOVAL_NOT_CONFIRMED" | "MANIFEST_IMPORT_MISMATCH" | "DEPLOYMENT_NOT_FOUND" | "DEPLOYMENT_ALREADY_OPEN" | "DEPLOYMENT_IDEMPOTENCY_CONFLICT" | "DEPLOYMENT_TARGET_MISSING" | "DEPLOYMENT_MANIFEST_REQUIRED" | "DEPLOYMENT_INVALID_TRANSITION" | "DEPLOYMENT_REPORT_INVALID" | "BILLING_SETTINGS_INVALID" | "BILLING_SETTINGS_REQUIRED" | "INVOICE_NOT_FOUND" | "INVOICE_NOT_DRAFT" | "INVOICE_LINE_NOT_FOUND" | "INVOICE_EMPTY" | "INVOICE_TOTAL_NEGATIVE" | "INVOICE_BILLING_CONTACT_MISSING" | "INVOICE_NOT_EMPTY" | "INVOICE_BRAND_INVALID" | "INVOICE_NOT_SENDABLE" | "INVOICE_SEND_FAILED" | "INVOICE_SOURCE_EXCLUSION_NOT_FOUND" | "INVOICE_NOT_VOIDABLE" | "INVOICE_HAS_ALLOCATIONS" | "INVOICE_HAS_CREDIT_NOTES" | "PAYMENT_NOT_FOUND" | "PAYMENT_NOT_RECORDED" | "PAYMENT_ALLOCATION_NOT_FOUND" | "PAYMENT_ALLOCATION_CLIENT_MISMATCH" | "PAYMENT_ALLOCATION_CURRENCY_MISMATCH" | "PAYMENT_ALLOCATION_INVOICE_NOT_OPEN" | "PAYMENT_ALLOCATION_EXCEEDS_BALANCE" | "PAYMENT_ALLOCATION_EXCEEDS_UNALLOCATED" | "PAYMENT_PROOF_INVALID" | "PAYMENT_PROOF_EXISTS" | "PAYMENT_PROOF_NOT_FOUND" | "CREDIT_NOTE_NOT_FOUND" | "CREDIT_NOTE_INVOICE_NOT_OPEN" | "CREDIT_NOTE_EXCEEDS_BALANCE" | "CREDIT_NOTE_SEND_FAILED" | "CLIENT_HAS_UNSETTLED_INVOICES" | "CLIENT_HAS_CREDIT" | "BRAND_HAS_UNSETTLED_INVOICES" | "TELEMETRY_COLLECTED_AT_IN_FUTURE" | "TELEMETRY_INVALID" | "PAYLOAD_TOO_LARGE";
         ForgotPasswordDto: {
             /**
              * Format: email
@@ -1542,6 +1567,14 @@ export interface components {
             fullname: string;
             /** Format: email */
             email: string;
+        };
+        InvitationResentDto: {
+            /** @example Invitation resent successfully */
+            message: string;
+            /** Format: uuid */
+            invitation_id: string;
+            /** Format: date-time */
+            expires_at: string;
         };
         InvitationRevokedDto: {
             /** @example Invitation revoked successfully */
@@ -1752,6 +1785,12 @@ export interface components {
             phone: string;
             /** @enum {string} */
             phone_source: "CONTACT" | "BUSINESS" | "CLIENT";
+        };
+        RoleDetailDto: {
+            /** @example ADMIN */
+            slug: string;
+            /** @example Admin */
+            name: string;
         };
         RoleDto: {
             /** Format: uuid */
@@ -4878,6 +4917,84 @@ export interface operations {
             };
         };
     };
+    "InvitationController.resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request completed successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccessEnvelopeDto"] & {
+                        data?: components["schemas"]["InvitationResentDto"];
+                    };
+                };
+            };
+            /** @description Invalid request or validation failure. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Authentication failed or the session is invalid. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Authenticated but not allowed to perform this operation. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Requested resource was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Request conflicts with the current resource state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description A required dependency is temporarily unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+        };
+    };
     "PermissionController.list": {
         parameters: {
             query?: never;
@@ -5335,6 +5452,10 @@ export interface operations {
                 limit?: components["schemas"]["Object"];
                 /** @description Search keyword */
                 search?: string;
+                /** @description ACTIVE is is_active true, INACTIVE is is_active false. */
+                status?: "ACTIVE" | "INACTIVE";
+                /** @description One role slug, normalized like every role slug. An unknown slug returns an empty page. */
+                role?: string;
             };
             header?: never;
             path?: never;

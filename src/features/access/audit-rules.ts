@@ -55,6 +55,22 @@ export function roleChanges(metadata: Metadata) {
   };
 }
 
+/**
+ * Permissions a ROLE_PERMISSIONS_UPDATED entry added and removed (core-v2 D41).
+ * `recorded` is false for entries written before previous_permission_slugs existed.
+ */
+export function permissionChanges(metadata: Metadata) {
+  const after = metaStrings(metadata, 'permission_slugs');
+  const recorded = Array.isArray(metadata?.previous_permission_slugs);
+  const before = metaStrings(metadata, 'previous_permission_slugs');
+  return {
+    recorded,
+    after,
+    added: recorded ? after.filter((slug) => !before.includes(slug)) : [],
+    removed: recorded ? before.filter((slug) => !after.includes(slug)) : [],
+  };
+}
+
 /** Ids whose names a page needs, by kind, each once. */
 export function auditNameIds(items: readonly AuditItem[]) {
   const users = new Set<string>();

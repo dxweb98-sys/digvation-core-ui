@@ -143,7 +143,8 @@ describe('row menu', () => {
     serve();
     renderApp(<InvitationsPage />);
     let menu = await openMenu('yoga@digvation.id');
-    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Cabut undangan']);
+    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Kirim ulang', 'Cabut undangan']);
+    expect(screen.getByRole('menu').querySelectorAll('[role="separator"]')).toHaveLength(1);
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
 
     menu = await openMenu('sari@digvation.id');
@@ -152,6 +153,10 @@ describe('row menu', () => {
 
     menu = await openMenu('tono@digvation.id');
     expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Kirim ulang']);
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+    menu = await openMenu('magang@gmail.com');
+    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Undang lagi']);
   });
 
   it('hides accepted items the operator may not use', async () => {
@@ -170,12 +175,85 @@ describe('row menu', () => {
     expect(screen.getByText('Sari Wulandari · sari@digvation.id')).toBeInTheDocument();
   });
 
-  it('"Kirim ulang" opens the invite dialog with the email filled in', async () => {
+  it('"Undang lagi" opens the invite dialog with the revoked email filled in', async () => {
     serve();
     renderApp(<InvitationsPage />);
-    fireEvent.click((await openMenu('tono@digvation.id')).getByRole('menuitem', { name: 'Kirim ulang' }));
+    fireEvent.click((await openMenu('magang@gmail.com')).getByRole('menuitem', { name: 'Undang lagi' }));
     const dialog = within(await screen.findByRole('dialog'));
-    expect(dialog.getByLabelText('Email')).toHaveValue('tono@digvation.id');
+    expect(dialog.getByLabelText('Email')).toHaveValue('magang@gmail.com');
+  });
+});
+
+describe('resend (core-v2 D37)', () => {
+  const resendCalls = (calls: RecordedCall[]) => calls.filter((call) => call.method === 'POST' && new URL(call.url).pathname.endsWith('/resend'));
+
+  it.each([
+    ['pending', 'yoga@digvation.id', 'inv-1'],
+    ['expired', 'tono@digvation.id', 'inv-3'],
+  ])('resends a %s invitation, closes, announces the new expiry and refreshes', async (_status, email, id) => {
+    const { calls } = serve({ onWrite: () => envelope({ message: 'ok', invitation_id: id, expires_at: '2026-11-26T03:00:00Z' }) });
+    renderApp(<InvitationsPage />);
+    fireEvent.click((await openMenu(email)).getByRole('menuitem', { name: 'Kirim ulang' }));
+    const dialog = within(await screen.findByRole('alertdialog', { name: 'Kirim ulang undangan?' }));
+    expect(
+      dialog.getByText(`Email baru dikirim ke ${email} dan berlaku 24 jam. Tautan di email sebelumnya tidak bisa dipakai lagi.`),
+    ).toBeInTheDocument();
+    const before = invitationCalls(calls).length;
+    fireEvent.click(dialog.getByRole('button', { name: 'Kirim ulang' }));
+
+    expect(await screen.findByText(new RegExp(`^Undangan dikirim ulang ke ${email}[.] Berlaku sampai .+[.]$`))).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(resendCalls(calls).map((call) => new URL(call.url).pathname)).toEqual([`/invitations/${id}/resend`]);
+    await waitFor(() => expect(invitationCalls(calls).length).toBeGreaterThan(before));
+  });
+
+  it('keeps the dialog open with the alert when the email is not delivered', async () => {
+    const { calls } = serve({ onWrite: () => failure(503, 'INVITATION_DELIVERY_FAILED') });
+    renderApp(<InvitationsPage />);
+    fireEvent.click((await openMenu('yoga@digvation.id')).getByRole('menuitem', { name: 'Kirim ulang' }));
+    const dialog = within(await screen.findByRole('alertdialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Kirim ulang' }));
+
+    expect(await dialog.findByText('Email belum terkirim')).toBeInTheDocument();
+    expect(
+      dialog.getByText('Undangan tidak berubah dan tautan sebelumnya masih berlaku. Coba lagi dalam beberapa menit.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Kirim ulang' })).toBeEnabled();
+    expect(resendCalls(calls)).toHaveLength(1);
+  });
+
+  it.each(['INVITATION_ALREADY_ACCEPTED', 'INVITATION_ALREADY_REVOKED', 'CONFLICT'])(
+    'explains %s as a changed status inside the dialog',
+    async (code) => {
+      serve({ onWrite: () => failure(409, code) });
+      renderApp(<InvitationsPage />);
+      fireEvent.click((await openMenu('yoga@digvation.id')).getByRole('menuitem', { name: 'Kirim ulang' }));
+      const dialog = within(await screen.findByRole('alertdialog'));
+      fireEvent.click(dialog.getByRole('button', { name: 'Kirim ulang' }));
+      expect(await dialog.findByText('Status undangan baru saja berubah')).toBeInTheDocument();
+      expect(dialog.getByText('Muat ulang halaman, lalu coba lagi.')).toBeInTheDocument();
+    },
+  );
+
+  it('closes, shows a danger toast and refreshes the list on 404, as revoke does', async () => {
+    const { calls } = serve({ onWrite: () => failure(404, 'INVITATION_NOT_FOUND') });
+    renderApp(<InvitationsPage />);
+    fireEvent.click((await openMenu('yoga@digvation.id')).getByRole('menuitem', { name: 'Kirim ulang' }));
+    const before = invitationCalls(calls).length;
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Kirim ulang' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(await screen.findByText('Undangan tidak ditemukan.')).toBeInTheDocument();
+    await waitFor(() => expect(invitationCalls(calls).length).toBeGreaterThan(before));
+  });
+
+  it('returns focus to the row menu button when cancelled', async () => {
+    serve();
+    renderApp(<InvitationsPage />);
+    fireEvent.click((await openMenu('yoga@digvation.id')).getByRole('menuitem', { name: 'Kirim ulang' }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Batal' }));
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-row-actions', 'inv-1'));
   });
 });
 

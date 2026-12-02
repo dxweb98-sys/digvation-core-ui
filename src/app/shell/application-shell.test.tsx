@@ -12,7 +12,7 @@ vi.mock('../../features/auth/use-auth', () => ({ useAuth: () => ({ user: TEST_US
 function serve(permissions: string[], pending = 0) {
   mockFetch((call) => {
     const path = call.url.replace('http://localhost:4002', '').split('?')[0];
-    if (path === '/authorization/me') return envelope({ roles: ['ADMIN'], permissions });
+    if (path === '/authorization/me') return envelope({ roles: ['ADMIN'], role_details: [{ slug: 'ADMIN', name: 'Admin' }], permissions });
     if (path === '/roles') return envelope({ items: [{ slug: 'ADMIN', name: 'Admin', is_active: true }] });
     if (path === '/invitations') return envelope({ items: [], pagination: { page: 1, limit: 1, total: pending, total_pages: 1 } });
     return failure(404, 'NOT_FOUND');

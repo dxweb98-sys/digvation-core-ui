@@ -25,18 +25,28 @@ const ME = {
 
 interface Options {
   roles?: string[];
+  roleNames?: Record<string, string>;
   permissions?: string[];
   write?: (call: RecordedCall) => Response;
+  /** CORE refuses every refresh after the first (the session restore). */
+  sessionLost?: boolean;
 }
 
 /** CORE for a signed-in operator: a restorable session, the profile and the role catalog. */
-function serve({ roles = ['SUPER_ADMIN'], permissions = ['*'], write }: Options = {}) {
+function serve({ roles = ['SUPER_ADMIN'], roleNames = {}, permissions = ['*'], write, sessionLost }: Options = {}) {
+  let refreshes = 0;
   return mockFetch((call) => {
     const path = new URL(call.url).pathname;
-    if (path === '/auth/refresh')
+    if (path === '/auth/refresh') {
+      refreshes += 1;
+      if (sessionLost && refreshes > 1) return failure(401, 'UNAUTHORIZED');
       return envelope({ access_token: 'access', csrf_token: 'csrf', remember_me: false, user: ME });
+    }
     if (path === '/users/me' && call.method === 'GET') return envelope(ME);
-    if (path === '/authorization/me') return envelope({ roles, permissions });
+    if (path === '/authorization/me') {
+      const role_details = roles.map((slug) => ({ slug, name: roleNames[slug] ?? (slug === 'SUPER_ADMIN' ? 'Super Admin' : slug) }));
+      return envelope({ roles, role_details, permissions });
+    }
     if (path === '/roles') return envelope({ items: [{ id: 'r1', slug: 'SUPER_ADMIN', name: 'Super Admin', is_active: true }] });
     if (path === '/invitations') return envelope({ items: [], pagination: { page: 1, limit: 1, total: 0, total_pages: 1 } });
     if (write && call.method !== 'GET') return write(call);
@@ -124,13 +134,17 @@ describe('profile dialog', () => {
     expect(dialog.getByLabelText('Nama lengkap')).toHaveValue('Dicky Darmawan');
   });
 
-  it('labels system roles for an operator who cannot read roles, and keeps custom slugs', async () => {
-    const { calls } = serve({ roles: ['ADMIN', 'OPS_CUSTOM'], permissions: ['users.read'] });
+  it('names the roles from role_details of /authorization/me, also without roles.read (core-v2 D40)', async () => {
+    const { calls } = serve({
+      roles: ['ADMIN', 'OPS_CUSTOM'],
+      roleNames: { ADMIN: 'Admin', OPS_CUSTOM: 'Operasional Toko' },
+      permissions: ['users.read'],
+    });
     renderShell();
     const dialog = await openProfile();
     expect(await dialog.findByText('Admin')).toBeInTheDocument();
-    expect(dialog.getByText('OPS_CUSTOM')).toBeInTheDocument();
-    expect(dialog.queryByText('ADMIN')).not.toBeInTheDocument();
+    expect(dialog.getByText('Operasional Toko')).toBeInTheDocument();
+    expect(dialog.queryByText('OPS_CUSTOM')).not.toBeInTheDocument();
     expect(calls.some((call) => new URL(call.url).pathname === '/roles')).toBe(false);
   });
 
@@ -250,18 +264,30 @@ describe('password tab', () => {
     expect(writes(calls, '/auth/password')).toHaveLength(0);
   });
 
-  it('shows a 401 under the current password and stays signed in', async () => {
-    const { calls } = serve({ write: () => failure(401, 'UNAUTHORIZED') });
+  it('shows CURRENT_PASSWORD_INVALID under the current password and stays signed in (core-v2 D38)', async () => {
+    const { calls } = serve({ write: () => failure(400, 'CURRENT_PASSWORD_INVALID') });
     renderShell();
     const dialog = await openPasswordTab();
     await fill(dialog, 'wrong-password', 'new-password-12');
 
     expect(await dialog.findByText('Kata sandi saat ini salah.')).toBeInTheDocument();
     expect(dialog.getByLabelText('Kata sandi saat ini')).toHaveAttribute('aria-invalid', 'true');
-    // The client refreshed once and asked again; the session itself was never lost.
-    expect(writes(calls, '/auth/password')).toHaveLength(2);
+    expect(dialog.getByLabelText('Kata sandi baru')).not.toHaveAttribute('aria-invalid', 'true');
+    // A 400 is answered once; nothing refreshes and the session stays.
+    expect(writes(calls, '/auth/password')).toHaveLength(1);
     expect(screen.getByText('Daftar pengguna')).toBeInTheDocument();
     expect(writes(calls, '/auth/logout')).toHaveLength(0);
+  });
+
+  it('treats a 401 as a lost session and ends it', async () => {
+    serve({ write: () => failure(401, 'UNAUTHORIZED'), sessionLost: true });
+    renderShell();
+    const dialog = await openPasswordTab();
+    await fill(dialog, 'old-password-1', 'new-password-12');
+
+    expect(await screen.findByLabelText('Email atau username')).toBeInTheDocument();
+    expect(screen.queryByText('Kata sandi saat ini salah.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Daftar pengguna')).not.toBeInTheDocument();
   });
 
   it('shows a 400 under the new password with the accept-page policy message', async () => {

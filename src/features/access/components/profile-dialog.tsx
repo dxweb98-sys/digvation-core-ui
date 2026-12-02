@@ -274,9 +274,9 @@ function PasswordTab({ user, onState }: { user: AuthUser; onState: (state: TabSt
       endSession({ passwordUpdatedFor: user.email });
     } catch (cause) {
       setPending(false);
-      // For this call a 401 is a wrong current password: the client refreshed once
-      // and got the same answer, so the session itself is still valid.
-      if (isApiError(cause) && cause.status === 401) {
+      // A wrong current password is 400 CURRENT_PASSWORD_INVALID (core-v2 D38);
+      // a 401 means the session is gone and the client already ended it.
+      if (isApiError(cause) && cause.code === 'CURRENT_PASSWORD_INVALID') {
         setServer({ current: copy.currentWrong });
         requestAnimationFrame(() => refs.current.current?.focus());
       } else if (isApiError(cause) && cause.status === 400) {

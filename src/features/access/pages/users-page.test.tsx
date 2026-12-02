@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { envelope, failure, mockFetch, type RecordedCall } from '../../../test/fetch-mock';
 import { renderApp, TEST_USER } from '../../../test/render-app';
+import { openFilter } from '../../../test/table';
 import { UsersPage } from './users-page';
 
 const base = {
@@ -128,6 +129,68 @@ describe('users list', () => {
     expect(calls.some((call) => call.url.includes('search=yoga'))).toBe(true);
 
     fireEvent.click(rows.getByRole('button', { name: 'Hapus pencarian' }));
+    expect(await (await table()).findByText('Rina Kusuma')).toBeInTheDocument();
+  });
+});
+
+async function chooseFilter(label: string, option: string) {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+  openFilter(label);
+  fireEvent.click(await screen.findByRole('option', { name: option }));
+}
+
+const lastUsersQuery = (calls: RecordedCall[]) =>
+  new URL(calls.filter((call) => new URL(call.url).pathname === '/users').at(-1)!.url).searchParams;
+
+describe('users filters (core-v2 D39)', () => {
+  const empty = () => envelope({ items: [], pagination: { page: 1, limit: 20, total: 0, total_pages: 0 } });
+
+  it('sends status and role with search, back to page 1, and lists them in the toolbar', async () => {
+    const { calls } = serve(['users.read', 'roles.read']);
+    renderApp(<UsersPage />);
+    await (await table()).findByText('Rina Kusuma');
+
+    await chooseFilter('Status', 'Nonaktif');
+    await waitFor(() => expect(lastUsersQuery(calls).get('status')).toBe('INACTIVE'));
+    expect(lastUsersQuery(calls).get('page')).toBe('1');
+    expect(lastUsersQuery(calls).has('role')).toBe(false);
+
+    await chooseFilter('Role', 'Dukungan');
+    await waitFor(() => expect(lastUsersQuery(calls).get('role')).toBe('SUPPORT'));
+    expect(lastUsersQuery(calls).get('status')).toBe('INACTIVE');
+    expect(lastUsersQuery(calls).get('page')).toBe('1');
+    expect(await screen.findByText(/· Status: Nonaktif · Role: Dukungan/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByPlaceholderText('Cari nama, email, atau username')[0], { target: { value: 'rina' } });
+    await waitFor(() => expect(lastUsersQuery(calls).get('search')).toBe('rina'), { timeout: 2000 });
+    expect(lastUsersQuery(calls).get('status')).toBe('INACTIVE');
+    expect(lastUsersQuery(calls).get('role')).toBe('SUPPORT');
+  });
+
+  it('offers the role filter only with roles.read', async () => {
+    serve(['users.read']);
+    renderApp(<UsersPage />);
+    await (await table()).findByText('Rina Kusuma');
+    const filterLabels = Array.from(document.querySelectorAll('[data-ds-component="select-filter"] label')).map((label) => label.textContent);
+    expect(filterLabels).toEqual(['Status']);
+  });
+
+  it('clears search and both filters with Hapus filter', async () => {
+    const { calls } = serve(['users.read', 'roles.read'], {
+      users: (call) => (new URL(call.url).searchParams.get('status') ? empty() : envelope({ items: USERS, pagination: { page: 1, limit: 20, total: 4, total_pages: 1 } })),
+    });
+    renderApp(<UsersPage />);
+    await (await table()).findByText('Rina Kusuma');
+    await chooseFilter('Role', 'Dukungan');
+    await chooseFilter('Status', 'Aktif');
+    const rows = await table();
+    expect(await rows.findByText('Tidak ada pengguna yang cocok')).toBeInTheDocument();
+
+    fireEvent.click(rows.getByRole('button', { name: 'Hapus filter' }));
+    await waitFor(() => {
+      const query = lastUsersQuery(calls);
+      expect(query.has('status') || query.has('role') || query.has('search')).toBe(false);
+    });
     expect(await (await table()).findByText('Rina Kusuma')).toBeInTheDocument();
   });
 });

@@ -6,7 +6,7 @@ import { formatInstant } from '../../../shared/format/date';
 import { AppAction } from '../../../shared/ui/app-action';
 import type { AuditItem } from '../access-api';
 import type { AuditNames } from '../audit-names';
-import { auditEventLabel, auditTargetTypeLabel, idHead, metaString, metaStrings, roleChanges } from '../audit-rules';
+import { auditEventLabel, auditTargetTypeLabel, idHead, metaString, metaStrings, permissionChanges, roleChanges } from '../audit-rules';
 
 /** The id head in mono with "…" (au.userShort). */
 export function ShortId({ id, copy }: { id: string; copy: AuditCopy }) {
@@ -66,7 +66,19 @@ function eventRows(item: AuditItem, names: AuditNames, copy: AuditCopy, labels: 
       if (change.removed.length) result.push([rows.removed, <Chips slugs={change.removed} names={names} copy={copy} />]);
       return result;
     }
-    case 'ROLE_PERMISSIONS_UPDATED':
+    case 'ROLE_PERMISSIONS_UPDATED': {
+      const change = permissionChanges(meta);
+      const now = change.after;
+      const result: Row[] = [];
+      if (change.added.length) result.push([rows.added, <PermissionList slugs={change.added} labels={labels} />]);
+      if (change.removed.length) result.push([rows.removed, <PermissionList slugs={change.removed} labels={labels} />]);
+      result.push([
+        rows.permissionsNow(now.length),
+        now.length ? <PermissionList slugs={now} labels={labels} /> : <span className="audit-muted">—</span>,
+      ]);
+      if (!change.recorded) result.push([rows.note, copy.noPreviousPermissions]);
+      return result;
+    }
     case 'ROLE_CREATED': {
       const slugs = metaStrings(meta, 'permission_slugs');
       const label = item.event === 'ROLE_CREATED' ? rows.permissionsFirst(slugs.length) : rows.permissionsNow(slugs.length);
@@ -76,6 +88,7 @@ function eventRows(item: AuditItem, names: AuditNames, copy: AuditCopy, labels: 
     case 'USER_REACTIVATED':
       return [[rows.reason, metaString(meta, 'reason') ?? '—']];
     case 'INVITATION_CREATED':
+    case 'INVITATION_RESENT':
       return [[rows.validUntil, formatInstant(metaString(meta, 'expires_at'))]];
     case 'INVITATION_ACCEPTED':
       return [[rows.note, copy.acceptedNote]];

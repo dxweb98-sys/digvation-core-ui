@@ -4,7 +4,7 @@ import { envelope, failure, mockFetch, type RecordedCall } from '../../../test/f
 import { renderApp } from '../../../test/render-app';
 import { openFilter } from '../../../test/table';
 import { AUDIT_EVENTS } from '../../../shared/copy/audit-copy';
-import { auditBadgeVariant, rangeStart, roleChanges } from '../audit-rules';
+import { auditBadgeVariant, permissionChanges, rangeStart, roleChanges } from '../audit-rules';
 import { AuditPage } from './audit-page';
 
 const ACTOR = 'a1b2c3d4-0000-4000-8000-000000000001';
@@ -33,7 +33,7 @@ const ENTRIES = {
   ROLE_PERMISSIONS_UPDATED: entry('ROLE_PERMISSIONS_UPDATED', {
     target_type: 'role',
     target_id: ROLE,
-    metadata: { role_slug: 'FINANCE', permission_slugs: ['users.read', 'clients.read'] },
+    metadata: { role_slug: 'FINANCE', permission_slugs: ['users.read', 'clients.read'], previous_permission_slugs: ['users.read', 'roles.read'] },
   }),
   ROLE_CREATED: entry('ROLE_CREATED', { target_type: 'role', target_id: ROLE, metadata: { role_slug: 'FINANCE', permission_slugs: ['users.read'] } }),
   ROLE_UPDATED: entry('ROLE_UPDATED', { target_type: 'role', target_id: ROLE, metadata: { role_slug: 'FINANCE' } }),
@@ -42,6 +42,7 @@ const ENTRIES = {
   USER_DEACTIVATED: entry('USER_DEACTIVATED', { metadata: { reason: 'Sudah tidak bekerja sejak 1 Desember.' } }),
   USER_REACTIVATED: entry('USER_REACTIVATED', { metadata: { reason: 'Kembali dari cuti.' } }),
   INVITATION_CREATED: entry('INVITATION_CREATED', { target_type: 'invitation', target_id: INVITE, metadata: { expires_at: '2026-12-03T03:10:00Z' } }),
+  INVITATION_RESENT: entry('INVITATION_RESENT', { target_type: 'invitation', target_id: INVITE, metadata: { expires_at: '2026-12-04T03:10:00Z' } }),
   INVITATION_ACCEPTED: entry('INVITATION_ACCEPTED', { actor_user_id: null, metadata: { invitation_id: INVITE } }),
   INVITATION_REVOKED: entry('INVITATION_REVOKED', { target_type: 'invitation', target_id: INVITE }),
   INVITATION_REVOKED_DELIVERY_FAILURE: entry('INVITATION_REVOKED_DELIVERY_FAILURE', { target_type: 'invitation', target_id: INVITE }),
@@ -152,6 +153,52 @@ describe('audit rules', () => {
       removed: ['A'],
     });
   });
+
+  it('diffs permissions only when previous_permission_slugs is recorded (core-v2 D41)', () => {
+    expect(permissionChanges({ previous_permission_slugs: ['a', 'b'], permission_slugs: ['b', 'c'] })).toEqual({
+      recorded: true,
+      after: ['b', 'c'],
+      added: ['c'],
+      removed: ['a'],
+    });
+    expect(permissionChanges({ permission_slugs: ['b'] })).toEqual({ recorded: false, after: ['b'], added: [], removed: [] });
+  });
+});
+
+describe('permission diff (core-v2 D41)', () => {
+  const permissions = (id: string, metadata: Record<string, unknown>) =>
+    entry('ROLE_PERMISSIONS_UPDATED', { id, target_type: 'role', target_id: ROLE, metadata: { role_slug: 'FINANCE', ...metadata } });
+
+  it('drops a zero part of the summary and names no change', async () => {
+    serve({
+      items: [
+        permissions('a1111111-0000-4000-8000-000000000001', { previous_permission_slugs: ['users.read'], permission_slugs: ['users.read', 'clients.read'] }),
+        permissions('a1111111-0000-4000-8000-000000000002', { previous_permission_slugs: ['users.read', 'clients.read'], permission_slugs: ['users.read'] }),
+        permissions('a1111111-0000-4000-8000-000000000003', { previous_permission_slugs: ['users.read'], permission_slugs: ['users.read'] }),
+        permissions('a1111111-0000-4000-8000-000000000004', { permission_slugs: ['users.read', 'clients.read'] }),
+      ],
+    });
+    renderApp(<AuditPage />);
+    const rows = await table();
+    expect(await rows.findByText('+1 izin')).toBeInTheDocument();
+    expect(rows.getByText('−1 izin')).toBeInTheDocument();
+    expect(rows.getByText('Tanpa perubahan izin')).toBeInTheDocument();
+    expect(rows.getByText('2 izin')).toBeInTheDocument();
+  });
+
+  it('shows the old view with a note for an entry without previous permissions', async () => {
+    serve({ items: [permissions('a1111111-0000-4000-8000-000000000005', { permission_slugs: ['users.read'] })] });
+    renderApp(<AuditPage />);
+    fireEvent.click((await (await table()).findAllByRole('button', { name: /^Buka rincian: / }))[0]);
+    const dialog = within(await screen.findByRole('dialog'));
+    await waitFor(() =>
+      expect(detailRows(dialog).slice(2, -1)).toEqual([
+        ['Izin sekarang (1)', 'Lihat pengguna users.read'],
+        ['Catatan', 'Izin sebelumnya tidak tercatat (catatan sebelum v1.28).'],
+      ]),
+    );
+    expect(dialog.queryByText('Ditambahkan')).not.toBeInTheDocument();
+  });
 });
 
 describe('access audit list', () => {
@@ -166,17 +213,17 @@ describe('access audit list', () => {
     expect(query.get('page')).toBe('1');
     expect([...query.keys()].sort()).toEqual(['limit', 'page']);
 
-    expect(screen.getByText('14 catatan')).toBeInTheDocument();
+    expect(screen.getByText('15 catatan')).toBeInTheDocument();
     expect(await rows.findByText('Admin, OPS → Admin, Keuangan')).toBeInTheDocument();
-    expect(rows.getByText('2 izin')).toBeInTheDocument();
+    expect(rows.getByText('+1 izin, −1 izin')).toBeInTheDocument();
     expect(rows.getByText('1 izin')).toBeInTheDocument();
     expect(rows.getByText('Sudah tidak bekerja sejak 1 Desember.')).toBeInTheDocument();
-    expect(rows.getByText(/^Berlaku sampai /)).toBeInTheDocument();
+    expect(rows.getAllByText(/^Berlaku sampai /)).toHaveLength(2);
     expect(rows.getByText('Email undangan gagal terkirim')).toBeInTheDocument();
     expect(rows.getByText('Penyiapan awal')).toBeInTheDocument();
     expect(rows.getByText('3 izin baru, 3 role baru')).toBeInTheDocument();
     expect(rows.getAllByText('Sistem')).toHaveLength(3);
-    for (const label of ['Izin role diubah', 'Role dibuat', 'Role diubah', 'Role dinonaktifkan', 'Role diaktifkan lagi', 'Pengguna dinonaktifkan', 'Pengguna diaktifkan lagi', 'Undangan dibuat', 'Undangan diterima', 'Undangan dicabut', 'Undangan batal: email gagal terkirim', 'Super Admin diberikan', 'Katalog izin disinkronkan'])
+    for (const label of ['Izin role diubah', 'Role dibuat', 'Role diubah', 'Role dinonaktifkan', 'Role diaktifkan lagi', 'Pengguna dinonaktifkan', 'Pengguna diaktifkan lagi', 'Undangan dibuat', 'Undangan dikirim ulang', 'Undangan diterima', 'Undangan dicabut', 'Undangan batal: email gagal terkirim', 'Super Admin diberikan', 'Katalog izin disinkronkan'])
       expect(rows.getByText(label)).toBeInTheDocument();
   });
 
@@ -292,7 +339,11 @@ describe('detail', () => {
       ['Ditambahkan', 'Keuangan'],
       ['Dilepas', 'OPS'],
     ],
-    ROLE_PERMISSIONS_UPDATED: [['Izin sekarang (2)', 'Lihat pengguna users.readLihat klien clients.read']],
+    ROLE_PERMISSIONS_UPDATED: [
+      ['Ditambahkan', 'Lihat klien clients.read'],
+      ['Dilepas', 'Lihat role roles.read'],
+      ['Izin sekarang (2)', 'Lihat pengguna users.readLihat klien clients.read'],
+    ],
     ROLE_CREATED: [['Izin awal (1)', 'Lihat pengguna users.read']],
     ROLE_UPDATED: [],
     ROLE_DEACTIVATED: [],
@@ -300,6 +351,7 @@ describe('detail', () => {
     USER_DEACTIVATED: [['Alasan', 'Sudah tidak bekerja sejak 1 Desember.']],
     USER_REACTIVATED: [['Alasan', 'Kembali dari cuti.']],
     INVITATION_CREATED: [['Berlaku sampai', 'EXPIRES']],
+    INVITATION_RESENT: [['Berlaku sampai', 'EXPIRES']],
     INVITATION_ACCEPTED: [['Catatan', 'Akun dibuat dari undangan. Penerima belum punya role sampai admin memberikannya.']],
     INVITATION_REVOKED: [],
     INVITATION_REVOKED_DELIVERY_FAILURE: [
@@ -365,7 +417,7 @@ describe('states', () => {
     expect(screen.getAllByText('Ubah filter atau rentang waktu.').length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText('Hapus filter', { selector: 'button, button *' })[0]);
     await waitFor(() => expect(lastAuditQuery(calls).has('event')).toBe(false));
-    expect(await screen.findByText('14 catatan')).toBeInTheDocument();
+    expect(await screen.findByText('15 catatan')).toBeInTheDocument();
   });
 
   it.each([
