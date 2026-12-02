@@ -23,6 +23,8 @@ This folder holds the product owner's approved designs. Each screen is built to 
 | `06-profile.html` | My profile as a dialog from the account menu: profile tab, password tab | 2026-11-25 |
 | `07-clients.html` | Clients list, client detail, business page, brand page, register client, edit client, change status (copy revised 2026-11-26) | 2026-11-25 |
 | `08-manage.html` | Manage businesses, legal entities, brands and contacts (role cards, brand narrowing) | 2026-11-26 |
+| `09-business-types.html` | Business types master: sidebar group Data master › Jenis usaha, list, add, rename, archive and reactivate | 2026-12-02 |
+| `09-copy.md` | Every ID and EN text of design 09; the copy authority for that screen | 2026-12-02 |
 | `01-06-copy.md` | Every ID and EN text of designs 01–06 (copy revision 2026-12-02); the copy authority for those screens | 2026-12-02 |
 | `07-08-copy.md` | Every ID and EN text of designs 07 and 08, including toasts and dialogs no board shows; the copy authority for both | 2026-11-26 |
 | `digvation-mark.svg` | Digvation logo mark (`fill="currentColor"`) | 2026-11-24 |
