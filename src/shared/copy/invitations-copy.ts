@@ -90,7 +90,8 @@ const id = {
     passwordShort: 'Kata sandi minimal 12 karakter.',
     passwordLong: 'Kata sandi maksimal 128 karakter.',
     passwordMismatch: 'Kata sandi belum sama.',
-    // Not on a board: CORE's policy refusal (too common, or holds the email name or username).
+    srvPolicy: ['Kata sandi belum memenuhi aturan', 'Jangan memakai email atau username di dalam kata sandi.'] as [string, string], // ac.srv.policy.*
+    // Not on a board: CORE's policy refusal (too common, or holds the email name or username); the profile password tab shows it.
     passwordPolicy: 'Kata sandi ini tidak bisa dipakai. Hindari kata sandi umum dan jangan memuat nama email atau username Anda.',
     unusable: ['Undangan tidak bisa dipakai', 'Tautan ini sudah dipakai, dicabut, atau kedaluwarsa. Minta admin Control Center mengirim undangan baru.'],
     toSignIn: 'Ke halaman masuk',
@@ -195,6 +196,7 @@ const en: InvitationsCopy = {
     passwordShort: 'The password needs at least 12 characters.',
     passwordLong: 'The password can have at most 128 characters.',
     passwordMismatch: 'The passwords don’t match.',
+    srvPolicy: ['Password doesn’t meet the rules', 'Don’t use your email or username inside the password.'],
     passwordPolicy: 'This password can’t be used. Avoid common passwords and don’t include your email name or username.',
     unusable: ['This invitation can’t be used', 'The link was already used, revoked, or has expired. Ask a Control Center admin for a new invitation.'],
     toSignIn: 'Go to sign in',

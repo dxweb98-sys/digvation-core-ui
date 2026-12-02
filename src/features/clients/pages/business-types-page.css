@@ -1,0 +1,71 @@
+/* Business types master: docs/design/09-business-types.html, sections A to D. */
+.business-types-table {
+  min-width: 0;
+}
+
+.business-types-meta {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.business-types-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.business-types-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.business-types-code {
+  font-family: var(--cc-font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.business-types-muted {
+  color: var(--color-text-muted);
+}
+
+/* Archived rows sit below the active ones, dimmed, in the table and in the cards. */
+.business-types-table tr:has(.business-types-dim) > td,
+.business-types-table [data-ds-component='data-table'] > .sm\:hidden > *:has(.business-types-dim) {
+  opacity: 0.6;
+}
+
+.business-types-row-action {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.business-types-row-action:hover,
+.business-types-row-action[aria-expanded='true'] {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.business-types-code-input input {
+  font-family: var(--cc-font-mono);
+}
+
+/*
+ * Mobile cards (DDataTable's own `sm:hidden` list, as in the clients list):
+ * name and code, the status badge under them, and ⋯ (board T17); the date
+ * row and its wrapper are left out.
+ */
+.business-types-table [data-ds-component='data-table'] > .sm\:hidden div:has(> div > span > .business-types-cell-date) {
+  display: none;
+}

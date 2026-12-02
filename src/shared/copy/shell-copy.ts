@@ -5,7 +5,7 @@ const id = {
   product: 'Digvation',
   productContext: 'Control Center',
   /** Menu labels by group and by path; anything missing shows its English source label. */
-  groups: { Overview: 'Ringkasan', Customers: 'Pelanggan', Access: 'Akses' } as Partial<Record<string, string>>,
+  groups: { Overview: 'Ringkasan', Commercial: 'Komersial', Access: 'Akses', 'Master data': 'Data master' } as Partial<Record<string, string>>,
   items: {
     '/': 'Beranda',
     '/clients': 'Klien',
@@ -13,6 +13,7 @@ const id = {
     '/invitations': 'Undangan',
     '/roles': 'Role',
     '/audit': 'Audit akses',
+    '/business-types': 'Jenis usaha',
   } as Partial<Record<string, string>>,
   primaryNavigation: 'Navigasi utama',
   openMenu: 'Buka menu',
@@ -30,7 +31,7 @@ export type ShellCopy = typeof id;
 const en: ShellCopy = {
   product: 'Digvation',
   productContext: 'Control Center',
-  groups: { Overview: 'Overview', Customers: 'Customers', Access: 'Access' },
+  groups: { Overview: 'Overview', Commercial: 'Commercial', Access: 'Access', 'Master data': 'Master data' },
   items: {
     '/': 'Home',
     '/clients': 'Clients',
@@ -38,6 +39,7 @@ const en: ShellCopy = {
     '/invitations': 'Invitations',
     '/roles': 'Roles',
     '/audit': 'Access audit',
+    '/business-types': 'Business types',
   },
   primaryNavigation: 'Primary navigation',
   openMenu: 'Open menu',

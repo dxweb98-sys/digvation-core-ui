@@ -31,6 +31,20 @@ export const clientsApi = {
   activeBusinessTypes: () => api.get<{ items: BusinessType[] }>('/business-types/active'),
 };
 
+/**
+ * The business type master list (docs/design/09-business-types.html).
+ * GET /business-types takes no query parameters and answers page 1 with at
+ * most 100 rows (business-type.service.ts list), whatever docs/openapi.json says.
+ */
+export const businessTypesApi = {
+  list: () => api.list<BusinessType>('/business-types'),
+  create: (body: Dto<'CreateBusinessTypeDto'>) => api.post<Dto<'BusinessTypeMutationResponseDto'>>('/business-types', body),
+  rename: (id: string, body: Dto<'UpdateBusinessTypeDto'>) =>
+    api.patch<Dto<'BusinessTypeMutationResponseDto'>>(`/business-types/${seg(id)}`, body),
+  transition: (id: string, body: Dto<'BusinessTypeStatusDto'>) =>
+    api.patch<Dto<'BusinessTypeLifecycleResponseDto'>>(`/business-types/${seg(id)}/status`, body),
+};
+
 const business = (clientId: string, businessId: string) => `/clients/${seg(clientId)}/businesses/${seg(businessId)}`;
 const brand = (clientId: string, brandId: string) => `/clients/${seg(clientId)}/brands/${seg(brandId)}`;
 

@@ -1,13 +1,22 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { AppTextarea } from '../../../../shared/ui/form-fields';
 import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { ManageDialog, type DialogAlert } from './manage-dialog';
 
 const REASON_MAX = 500;
 
+/** Texts a screen with its own copy table gives instead of design 08's. */
+export interface ReasonTexts {
+  reason: string;
+  reasonHint: string;
+  reasonEmpty: string;
+  placeholder?: string;
+}
+
 /**
  * Archive or reactivate with a reason (design 08, section E): the reason is
  * required, at most 500 characters, with a counter; archive uses the danger button.
+ * `alertDialog` gives the "alertdialog sm" form of design 09 (section D).
  */
 export function ReasonDialog({
   open,
@@ -20,6 +29,8 @@ export function ReasonDialog({
   danger,
   pending,
   onConfirm,
+  texts,
+  alertDialog = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -32,8 +43,22 @@ export function ReasonDialog({
   pending: boolean;
   /** Resolves when saved; returns the alert to show when refused. */
   onConfirm: (reason: string) => Promise<DialogAlert>;
+  texts?: ReasonTexts;
+  alertDialog?: boolean;
 }) {
   const copy = useManageCopy();
+  const text: ReasonTexts = texts ?? { reason: copy.reason, reasonHint: copy.reasonHint, reasonEmpty: copy.reasonEmpty };
+  const messageId = useId();
+  // DDialog always renders role="dialog"; as in DeleteDialog, the role is set on its section.
+  const markAlertDialog = useCallback(
+    (node: HTMLParagraphElement | null) => {
+      if (!alertDialog) return;
+      const section = node?.closest('section[role]');
+      section?.setAttribute('role', 'alertdialog');
+      section?.setAttribute('aria-describedby', messageId);
+    },
+    [alertDialog, messageId],
+  );
   const [reason, setReason] = useState('');
   const [attempted, setAttempted] = useState(false);
   const [alert, setAlert] = useState<DialogAlert>(null);
@@ -47,7 +72,7 @@ export function ReasonDialog({
     }
   }
 
-  const error = attempted && !reason.trim() ? copy.reasonEmpty : undefined;
+  const error = attempted && !reason.trim() ? text.reasonEmpty : undefined;
   const count = (
     <span aria-live="polite">
       {reason.length}/{REASON_MAX}
@@ -79,15 +104,19 @@ export function ReasonDialog({
       cancelLabel={copy.cancel}
       pending={pending}
       danger={danger}
+      size={alertDialog ? 'sm' : 'md'}
       onSubmit={submit}
     >
-      <p className="clients-dialog-text">{message}</p>
+      <p id={messageId} ref={markAlertDialog} className="clients-dialog-text">
+        {message}
+      </p>
       <AppTextarea
         clearable={false}
-        label={copy.reason}
+        label={text.reason}
+        placeholder={text.placeholder}
         hint={
           <span className="clients-hint-count">
-            <span>{copy.reasonHint}</span>
+            <span>{text.reasonHint}</span>
             {count}
           </span>
         }

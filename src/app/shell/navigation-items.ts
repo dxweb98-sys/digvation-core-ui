@@ -1,4 +1,4 @@
-import { Banknote, Building2, House, ClipboardList, FileMinus, FileSignature, Receipt, Settings, Layers, Package, Puzzle, Mail, Shield, User, type LucideIcon } from 'lucide-react';
+import { Banknote, Building2, House, ClipboardList, FileMinus, FileSignature, Receipt, Settings, Layers, Package, Puzzle, Mail, Shield, Tag, User, type LucideIcon } from 'lucide-react';
 import { PERMISSIONS, type Permission } from '../../features/auth/permissions';
 import { isParkedPath } from '../parked-areas';
 import type { ShellCopy } from '../../shared/copy/shell-copy';
@@ -28,7 +28,7 @@ const ALL_NAVIGATION_GROUPS: NavigationGroup[] = [
     items: [{ label: 'Home', to: '/', icon: House, permissions: [] }],
   },
   {
-    label: 'Customers',
+    label: 'Commercial',
     items: [
       { label: 'Clients', to: '/clients', icon: Building2, permissions: [PERMISSIONS.CLIENTS_READ] },
       { label: 'Services', to: '/services', icon: Layers, permissions: [PERMISSIONS.SERVICES_READ] },
@@ -59,6 +59,10 @@ const ALL_NAVIGATION_GROUPS: NavigationGroup[] = [
       { label: 'Roles', to: '/roles', icon: Shield, permissions: [PERMISSIONS.ROLES_READ] },
       { label: 'Access audit', to: '/audit', icon: ClipboardList, permissions: [PERMISSIONS.AUTHORIZATION_AUDIT_READ] },
     ],
+  },
+  {
+    label: 'Master data',
+    items: [{ label: 'Business types', to: '/business-types', icon: Tag, permissions: [PERMISSIONS.CLIENTS_READ] }],
   },
 ];
 

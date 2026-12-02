@@ -67,10 +67,15 @@ function Toolbar() {
 }
 
 /** Danger alerts interrupt (role=alert); info and success are polite (role=status). */
-export function SignInAlert({ alert }: { alert: { key: AlertKey; tone: 'bad' | 'good' | 'info' } | null }) {
+/** A sign-in screen alert: one of the sign-in copy's alerts, or a pair of another screen's copy. */
+export function SignInAlert({
+  alert,
+}: {
+  alert: { key: AlertKey; tone: 'bad' | 'good' | 'info' } | { text: [string, string]; tone: 'bad' | 'good' | 'info' } | null;
+}) {
   const copy = useSignInCopy();
   if (!alert) return null;
-  const [title, body] = copy.alerts[alert.key];
+  const [title, body] = 'text' in alert ? alert.text : copy.alerts[alert.key];
   return (
     <div className={`signin-alert signin-alert-${alert.tone}`} role={alert.tone === 'bad' ? 'alert' : 'status'}>
       <Icon>{alert.tone === 'good' ? <path d="m5 12 5 5 9-10" /> : <><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></>}</Icon>

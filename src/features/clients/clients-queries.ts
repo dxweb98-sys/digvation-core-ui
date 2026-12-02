@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { Query } from '../../shared/api/client';
-import { clientsApi } from './clients-api';
+import { businessTypesApi, clientsApi } from './clients-api';
 
 export const clientKeys = {
   all: ['clients'] as const,
@@ -9,6 +9,16 @@ export const clientKeys = {
   brand: (clientId: string, brandId: string) => ['clients', 'detail', clientId, 'brand', brandId] as const,
   businessTypes: ['business-types', 'active'] as const,
 };
+
+/** Both business type lists: invalidating `all` also refreshes the active list the brand dialogs read. */
+export const businessTypeKeys = {
+  all: ['business-types'] as const,
+  list: ['business-types', 'list'] as const,
+};
+
+export function useBusinessTypes() {
+  return useQuery({ queryKey: businessTypeKeys.list, queryFn: businessTypesApi.list });
+}
 
 export function useClients(query: Query) {
   return useQuery({

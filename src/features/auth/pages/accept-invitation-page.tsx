@@ -45,7 +45,7 @@ export function AcceptInvitationPage() {
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
   const [server, setServer] = useState<Partial<Record<Field, string>>>({});
-  const [alert, setAlert] = useState<'tooMany' | 'unreachable' | null>(null);
+  const [alert, setAlert] = useState<'tooMany' | 'unreachable' | 'policy' | null>(null);
   const [unusable, setUnusable] = useState(false);
   const [done, setDone] = useState(false);
   const refs = {
@@ -103,10 +103,15 @@ export function AcceptInvitationPage() {
           const name = detail.field ? SERVER_FIELDS[detail.field] : undefined;
           if (name && !mapped[name]) mapped[name] = name === 'confirm' ? copy.passwordMismatch : detail.message;
         }
-        // A refusal without field details is CORE's password policy (PasswordService.assertPolicy).
-        if (!Object.keys(mapped).length) mapped.password = copy.passwordPolicy;
-        setServer(mapped);
-        if (mapped.password) requestAnimationFrame(() => refs.password.current?.focus());
+        // A refusal without field details is CORE's password policy (PasswordService.assertPolicy):
+        // the danger alert above the form (05-invitations.html, A series), with focus on the password.
+        if (!Object.keys(mapped).length) {
+          setAlert('policy');
+          requestAnimationFrame(() => refs.password.current?.focus());
+        } else {
+          setServer(mapped);
+          if (mapped.password) requestAnimationFrame(() => refs.password.current?.focus());
+        }
       } else setAlert('unreachable');
     } finally {
       setLoading(false);
@@ -168,7 +173,9 @@ export function AcceptInvitationPage() {
           <DBadge variant="warning">{timeLeft(invitation.expires_at, listCopy)}</DBadge>
         </span>
       </DAlert>
-      <SignInAlert alert={alert ? { key: alert, tone: 'bad' } : null} />
+      <SignInAlert
+        alert={alert === 'policy' ? { text: copy.srvPolicy, tone: 'bad' } : alert ? { key: alert, tone: 'bad' } : null}
+      />
       <form className="signin-form" id="accept-form" noValidate onSubmit={submit}>
         <AppInput clearable={false} {...fieldProps('fullname')} label={copy.fullname} autoComplete="name" maxLength={150} value={fullname} onChange={(value) => { setFullname(value); clearServer('fullname'); }} />
         <AppInput clearable={false} {...fieldProps('username')} ref={refs.username} label={copy.username} hint={copy.usernameHint} autoComplete="username" autoCapitalize="none" value={username} onChange={(value) => { setUsername(value); clearServer('username'); }} />

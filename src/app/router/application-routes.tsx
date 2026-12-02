@@ -22,6 +22,7 @@ const RolesPage = lazy(() => import('../../features/access/pages/roles-page').th
 const UsersPage = lazy(() => import('../../features/access/pages/users-page').then((module) => ({ default: module.UsersPage })));
 const BrandPage = lazy(() => import('../../features/clients/pages/brand-page').then((module) => ({ default: module.BrandPage })));
 const BusinessPage = lazy(() => import('../../features/clients/pages/business-page').then((module) => ({ default: module.BusinessPage })));
+const BusinessTypesPage = lazy(() => import('../../features/clients/pages/business-types-page').then((module) => ({ default: module.BusinessTypesPage })));
 const ClientDetailPage = lazy(() => import('../../features/clients/pages/client-detail-page').then((module) => ({ default: module.ClientDetailPage })));
 const ClientListPage = lazy(() => import('../../features/clients/pages/client-list-page').then((module) => ({ default: module.ClientListPage })));
 
@@ -52,6 +53,7 @@ export const applicationRoutes: RouteObject[] = [
       { path: 'invitations', element: <InvitationsPage /> },
       { path: 'roles', element: <RolesPage /> },
       { path: 'audit', element: <AuditPage /> },
+      { path: 'business-types', element: <BusinessTypesPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

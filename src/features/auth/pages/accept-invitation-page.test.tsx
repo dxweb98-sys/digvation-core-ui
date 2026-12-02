@@ -89,11 +89,13 @@ describe('accept invitation', () => {
     expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('shows a password policy refusal under Kata sandi', async () => {
+  it('shows a password policy refusal as the danger alert above the form', async () => {
     serve(() => failure(400, 'VALIDATION_ERROR'));
     start();
     await fill();
-    expect(await screen.findByText(/Kata sandi ini tidak bisa dipakai/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Kata sandi')).toHaveAttribute('aria-invalid', 'true');
+    const alert = (await screen.findByText('Kata sandi belum memenuhi aturan')).closest('[role="alert"]');
+    expect(alert).toHaveTextContent('Jangan memakai email atau username di dalam kata sandi.');
+    expect(screen.getByLabelText('Kata sandi')).not.toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(screen.getByLabelText('Kata sandi')).toHaveFocus());
   });
 });
