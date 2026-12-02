@@ -33,7 +33,7 @@
   color: var(--color-text-muted);
 }
 
-/* Archived rows sit below the active ones, dimmed, in the table and in the cards. */
+/* Archived rows are dimmed, in the table and in the cards. */
 .business-types-table tr:has(.business-types-dim) > td,
 .business-types-table [data-ds-component='data-table'] > .sm\:hidden > *:has(.business-types-dim) {
   opacity: 0.6;
@@ -63,9 +63,26 @@
 
 /*
  * Mobile cards (DDataTable's own `sm:hidden` list, as in the clients list):
- * name and code, the status badge under them, and ⋯ (board T17); the date
- * row and its wrapper are left out.
+ * name and code, the brand count under them, ⋯, and the Status item of the
+ * label row (boards T17 and T25); only the date item is left out.
  */
-.business-types-table [data-ds-component='data-table'] > .sm\:hidden div:has(> div > span > .business-types-cell-date) {
+.business-types-table [data-ds-component='data-table'] > .sm\:hidden div:has(> span > .business-types-cell-date) {
+  display: none;
+}
+
+/* Brand count (design 12, section C): the number in the table, "Dipakai {n} brand" in the card (board T25). */
+.business-types-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.business-types-card-only {
+  display: none;
+}
+
+.business-types-table [data-ds-component='data-table'] > .sm\:hidden .business-types-card-only {
+  display: inline;
+}
+
+.business-types-table [data-ds-component='data-table'] > .sm\:hidden .business-types-table-only {
   display: none;
 }

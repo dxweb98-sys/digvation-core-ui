@@ -227,7 +227,7 @@ export function DeleteBusinessDialog({
           void queryClient.invalidateQueries({ queryKey: clientKeys.all });
           return null;
         } catch (cause) {
-          return dialogAlert(cause, copy, { BUSINESS_NOT_EMPTY: text.notEmpty });
+          return dialogAlert(cause, copy, { BUSINESS_NOT_EMPTY: text.notEmpty, CLIENT_LAST_BUSINESS: text.lastBusiness });
         }
       }}
     />

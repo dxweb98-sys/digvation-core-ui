@@ -13,11 +13,15 @@ export const clientKeys = {
 /** Both business type lists: invalidating `all` also refreshes the active list the brand dialogs read. */
 export const businessTypeKeys = {
   all: ['business-types'] as const,
-  list: ['business-types', 'list'] as const,
+  list: (query: Query) => ['business-types', 'list', query] as const,
 };
 
-export function useBusinessTypes() {
-  return useQuery({ queryKey: businessTypeKeys.list, queryFn: businessTypesApi.list });
+export function useBusinessTypes(query: Query) {
+  return useQuery({
+    queryKey: businessTypeKeys.list(query),
+    queryFn: () => businessTypesApi.list(query),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useClients(query: Query) {

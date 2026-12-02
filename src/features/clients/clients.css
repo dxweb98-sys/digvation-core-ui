@@ -7,6 +7,11 @@
   font-size: 12px;
 }
 
+/* Count columns of the clients list (right-aligned, board K38). */
+.clients-num {
+  font-variant-numeric: tabular-nums;
+}
+
 .clients-code {
   font-family: var(--cc-font-mono);
   font-size: 12.5px;
@@ -113,7 +118,10 @@
 
 .clients-table [data-ds-component='data-table'] > .sm\:hidden .clients-table-only,
 .clients-business-table [data-ds-component='data-table'] > .sm\:hidden .clients-table-only,
-.clients-table [data-ds-component='data-table'] > .sm\:hidden div:has(> div > span > .clients-cell-status),
+/* Only the Status, Terdaftar and chevron items of the card's label row; Bisnis and Brand aktif stay (board K39). */
+.clients-table [data-ds-component='data-table'] > .sm\:hidden div:has(> span > .clients-cell-status),
+.clients-table [data-ds-component='data-table'] > .sm\:hidden div:has(> span > .clients-cell-date),
+.clients-table [data-ds-component='data-table'] > .sm\:hidden div:has(> span > .clients-cell-open),
 .clients-business-table [data-ds-component='data-table'] > .sm\:hidden div:has(> span > .clients-cell-open) {
   display: none;
 }
@@ -355,6 +363,19 @@
 
 .clients-later {
   margin: 0;
+}
+
+/* The names under a dialog alert (design 12, M29 and M31). */
+.clients-alert-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.clients-alert-list li {
+  margin: 2px 0;
 }
 
 .clients-dialog-actions {

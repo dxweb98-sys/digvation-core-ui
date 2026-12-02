@@ -214,6 +214,7 @@ function BrandView({ brand, detail }: { brand: BrandDetail; detail: ClientDetail
         clientId={brand.client_id}
         brand={brand}
         businesses={detail.businesses}
+        narrowedContacts={contacts}
       />
       <BrandStatusDialog open={open === 'status'} onClose={closeFromMenu} clientId={brand.client_id} brand={brand} />
     </Page>

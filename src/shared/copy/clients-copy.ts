@@ -15,7 +15,7 @@ const id = {
   title: 'Klien', // cl.title
   description: 'Pelanggan Digvation beserta bisnis, brand, dan data penagihannya.', // cl.lead
   register: 'Daftarkan klien', // cl.register
-  search: 'Cari kode atau nama', // cl.search
+  search: 'Cari klien, bisnis, atau brand', // cl.search
   statusLabel: 'Status', // cl.cStatus
   all: 'Semua', // cl.all
   status: { DRAFT: 'Draf', ACTIVE: 'Aktif', SUSPENDED: 'Ditangguhkan', ARCHIVED: 'Diarsipkan' } as Record<ClientStatus, string>, // cl.st.*
@@ -23,7 +23,15 @@ const id = {
   total: (n: number) => `${n} klien`, // cl.count
   // The " · {filter}: {value}" toolbar pattern of 00-foundation.md ("Tabel").
   activeFilter: (filter: string, value: string) => ` · ${filter}: ${value}`,
-  columns: { client: 'Klien', contact: 'Kontak', status: 'Status', registered: 'Terdaftar', open: 'Buka' }, // cl.cClient, cl.cContact, cl.cStatus, cl.cCreated, cl.open
+  columns: {
+    client: 'Klien',
+    contact: 'Kontak',
+    businesses: 'Bisnis',
+    activeBrands: 'Brand aktif',
+    status: 'Status',
+    registered: 'Terdaftar',
+    open: 'Buka',
+  }, // cl.cClient, cl.cContact, cl.businesses, cl.cBrandsAct, cl.cStatus, cl.cCreated, cl.open
   empty: ['Belum ada klien', 'Klien yang didaftarkan muncul di sini.'] as Pair, // cl.emptyT, cl.emptyB
   noMatch: ['Tidak ada klien yang cocok', 'Coba kata kunci atau status lain.'] as Pair, // cl.noneT, cl.noneB
   clearFilters: 'Hapus filter', // cl.clear
@@ -164,14 +172,22 @@ const en: ClientsCopy = {
   title: 'Clients',
   description: 'Digvation customers with their businesses, brands, and billing details.',
   register: 'Register client',
-  search: 'Search code or name',
+  search: 'Search clients, businesses, or brands',
   statusLabel: 'Status',
   all: 'All',
   status: { DRAFT: 'Draft', ACTIVE: 'Active', SUSPENDED: 'Suspended', ARCHIVED: 'Archived' },
   recordStatus: { ACTIVE: 'Active', ARCHIVED: 'Archived' },
   total: (n) => `${n} clients`,
   activeFilter: (filter, value) => ` · ${filter}: ${value}`,
-  columns: { client: 'Client', contact: 'Contact', status: 'Status', registered: 'Registered', open: 'Open' },
+  columns: {
+    client: 'Client',
+    contact: 'Contact',
+    businesses: 'Businesses',
+    activeBrands: 'Active brands',
+    status: 'Status',
+    registered: 'Registered',
+    open: 'Open',
+  },
   empty: ['No clients yet', 'Registered clients appear here.'],
   noMatch: ['No matching clients', 'Try another keyword or status.'],
   clearFilters: 'Clear filters',

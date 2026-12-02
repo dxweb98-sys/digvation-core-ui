@@ -4,6 +4,9 @@ export interface ApiErrorDetail {
   field?: string;
   reason: string;
   message: string;
+  /** BRAND_CONTACTS_NARROWED: a contact narrowed to the brand, and its name. */
+  contact_id?: string;
+  name?: string;
 }
 
 /** A refused CORE request: `{ success: false, error: { code, message, details? }, request_id }`. */

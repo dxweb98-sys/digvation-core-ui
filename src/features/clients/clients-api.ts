@@ -3,6 +3,8 @@ import type { Dto } from '../../shared/api/types';
 
 export type Client = Dto<'ClientDto'>;
 export type ClientStatus = Client['status'];
+/** A row of GET /clients: the client with its business and active brand counts. */
+export type ClientListItem = Dto<'ClientListItemDto'>;
 export type ClientDetail = Dto<'ClientDetailDto'>;
 export type Business = Dto<'ClientDetailBusinessDto'>;
 export type BusinessBrand = Dto<'ClientDetailBrandDto'>;
@@ -13,9 +15,11 @@ export type BillTo = Dto<'BillToDto'>;
 export type Recipients = Dto<'RecipientsDto'>;
 export type ResolvedContact = Dto<'ResolvedContactDto'>;
 export type BusinessType = Dto<'BusinessTypeDto'>;
+/** A row of GET /business-types: the type with the number of brands that use it (D48). */
+export type BusinessTypeListItem = Dto<'BusinessTypeListItemDto'>;
 
 export const clientsApi = {
-  list: (query: Query) => api.list<Client>('/clients', query),
+  list: (query: Query) => api.list<ClientListItem>('/clients', query),
   detail: (clientId: string) => api.get<ClientDetail>(`/clients/${seg(clientId)}`),
   create: (body: Dto<'CreateClientDto'>) => api.post<Dto<'ClientMutationResponseDto'>>('/clients', body),
   update: (clientId: string, body: Dto<'UpdateClientDto'>) =>
@@ -24,20 +28,12 @@ export const clientsApi = {
     api.patch<Dto<'ClientLifecycleResponseDto'>>(`/clients/${seg(clientId)}/status`, body),
   brand: (clientId: string, brandId: string) =>
     api.get<BrandDetail>(`/clients/${seg(clientId)}/brands/${seg(brandId)}`),
-  /**
-   * GET /business-types/active answers `{ items }` (business-type.controller.ts
-   * listActive); docs/openapi.json still describes one BusinessTypeDto.
-   */
-  activeBusinessTypes: () => api.get<{ items: BusinessType[] }>('/business-types/active'),
+  activeBusinessTypes: () => api.get<Dto<'BusinessTypeActiveListDto'>>('/business-types/active'),
 };
 
-/**
- * The business type master list (docs/design/09-business-types.html).
- * GET /business-types takes no query parameters and answers page 1 with at
- * most 100 rows (business-type.service.ts list), whatever docs/openapi.json says.
- */
+/** The business type master list (docs/design/09 and 12): `search`, `status`, `page`, `limit` (D47). */
 export const businessTypesApi = {
-  list: () => api.list<BusinessType>('/business-types'),
+  list: (query: Query) => api.list<BusinessTypeListItem>('/business-types', query),
   create: (body: Dto<'CreateBusinessTypeDto'>) => api.post<Dto<'BusinessTypeMutationResponseDto'>>('/business-types', body),
   rename: (id: string, body: Dto<'UpdateBusinessTypeDto'>) =>
     api.patch<Dto<'BusinessTypeMutationResponseDto'>>(`/business-types/${seg(id)}`, body),

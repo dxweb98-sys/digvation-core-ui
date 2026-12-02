@@ -169,7 +169,7 @@ const MESSAGES: Partial<Record<ErrorCode | 'NETWORK_ERROR', string>> = {
   CREDIT_NOTE_SEND_FAILED: 'Email credit note gagal dikirim. Coba lagi.',
   BRAND_NAME_CONFLICT: 'Nama brand sudah dipakai client ini. Gunakan nama lain.',
   LEGAL_ENTITY_NOT_FOUND: 'Legal entity tidak ditemukan.',
-  LEGAL_ENTITY_ARCHIVED: 'Legal entity ini sudah diarsipkan sehingga tidak bisa diubah. Aktifkan kembali dulu.',
+  LEGAL_ENTITY_ARCHIVED: 'Legal entity ini sudah diarsipkan sehingga tidak bisa diubah. Aktifkan lagi dulu.',
   LEGAL_ENTITY_INVALID_TRANSITION: 'Status legal entity tidak bisa diubah ke status itu.',
   LEGAL_ENTITY_IN_USE: 'Legal entity ini masih dipakai brand atau group. Ubah rujukan itu terlebih dahulu.',
 };

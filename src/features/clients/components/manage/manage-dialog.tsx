@@ -2,7 +2,8 @@ import { DAlert, DDialog } from '@digvation/ui';
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
 import { AppAction } from '../../../../shared/ui/app-action';
 
-export type DialogAlert = [string, string] | null;
+/** Title, body, and an optional list of names under the body (BRAND_CONTACTS_NARROWED). */
+export type DialogAlert = [string, string] | [string, string, readonly string[]] | null;
 
 /**
  * The layout every management dialog shares (docs/design/08-manage.html,
@@ -67,11 +68,23 @@ export function ManageDialog({
         {alert ? (
           <DAlert variant="danger" title={alert[0]}>
             {alert[1] || null}
+            {alert[2]?.length ? <NameList names={alert[2]} /> : null}
           </DAlert>
         ) : null}
         {children}
       </form>
     </DDialog>
+  );
+}
+
+/** The names an alert is about, as a real list (design 12, M29 and M31). */
+export function NameList({ names }: { names: readonly string[] }) {
+  return (
+    <ul className="clients-alert-list">
+      {names.map((name, index) => (
+        <li key={`${index}-${name}`}>{name}</li>
+      ))}
+    </ul>
   );
 }
 

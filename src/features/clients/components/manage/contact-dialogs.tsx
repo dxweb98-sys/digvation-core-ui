@@ -195,7 +195,9 @@ function ContactForm({
   function mapError(cause: unknown): { fields: Partial<Record<Field, string>>; alert: DialogAlert } {
     const fields: Partial<Record<Field, string>> = {};
     if (isApiError(cause, 'CLIENT_CONTACT_EMAIL_REQUIRED')) fields.email = text.emailRequired;
-    if (isApiError(cause, 'CLIENT_CONTACT_BRAND_MISMATCH')) fields.brand = text.brandMismatch;
+    // The chosen brand moved to another business since the page loaded (D3): an alert, no field error,
+    // because the brand options themselves are stale.
+    if (isApiError(cause, 'CLIENT_CONTACT_BRAND_MISMATCH')) return { fields, alert: text.brandMoved };
     for (const [name, detail] of fieldDetails(cause)) {
       // CORE names a brand of another business with field brand_id (contact_brand_business_mismatch).
       const key = name === 'brand_id' ? 'brand' : (['name', 'position', 'email', 'phone'] as const).find((item) => item === name);

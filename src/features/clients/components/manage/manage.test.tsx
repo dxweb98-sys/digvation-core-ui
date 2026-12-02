@@ -277,7 +277,9 @@ describe('legal entity', () => {
     renderAt('/clients/cln-2/businesses/biz-barber');
     await ready('NOVABARBER', 'Aktifkan lagi');
     expect(screen.queryByRole('button', { name: 'Ubah' })).not.toBeInTheDocument();
-    expect(screen.getByText('Tagihan berikutnya atas nama alias bisnis.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Tagihan berikutnya atas nama alias bisnis. Selama diarsipkan, data badan hukum ini tidak bisa diubah.'),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Aktifkan lagi' }));
     const form = await dialog();
     fireEvent.change(form.getByLabelText('Alasan'), { target: { value: 'CV dibuka lagi.' } });
@@ -285,6 +287,37 @@ describe('legal entity', () => {
     expect(confirm.className).toContain('app-action-primary');
     fireEvent.click(confirm);
     expect(await form.findByText('Status sudah berubah sejak halaman dibuka')).toBeInTheDocument();
+  });
+});
+
+describe('refusals of data changed elsewhere', () => {
+  it('shows LEGAL_ENTITY_ARCHIVED in the edit legal entity dialog', async () => {
+    serve({ write: () => failure(409, 'LEGAL_ENTITY_ARCHIVED') });
+    renderAt('/clients/cln-2/businesses/biz-barber');
+    await ready('NOVABARBER', 'Ubah');
+    fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
+    const form = await dialog();
+    fireEvent.change(form.getByLabelText('Nama badan hukum'), { target: { value: 'CV Nova Barber' } });
+    submit(form, 'Simpan');
+    expect(await form.findByText('Badan hukum sudah diarsipkan')).toBeInTheDocument();
+    expect(
+      form.getByText('Muat ulang halaman. Untuk mengubah datanya, aktifkan lagi badan hukum ini dulu.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('shows CLIENT_LAST_BUSINESS in the delete business dialog', async () => {
+    const nova = novaDetail();
+    const emptyBusiness = business({ id: 'biz-empty', code: 'DBIZ-1', alias: 'EMPTY', legal_entity: null, brands: [], contacts: [] });
+    serve({ source: { ...nova, businesses: [...nova.businesses, emptyBusiness] }, write: () => failure(409, 'CLIENT_LAST_BUSINESS') });
+    renderAt('/clients/cln-2/businesses/biz-empty');
+    await ready('EMPTY', 'Hapus bisnis');
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus bisnis' }));
+    const confirm = within(await screen.findByRole('alertdialog'));
+    submit(confirm, 'Hapus bisnis');
+    expect(await confirm.findByText('Bisnis tidak bisa dihapus')).toBeInTheDocument();
+    expect(confirm.getByText('Ini satu-satunya bisnis klien ini. Setiap klien perlu minimal satu bisnis.')).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 });
 
@@ -372,13 +405,26 @@ describe('brands', () => {
     return dialog();
   }
 
-  it('moves a brand with only the business when only the business changed', async () => {
-    const { calls } = serve();
-    const form = await openBrandMenu('Ganti bisnis atau jenis usaha');
-    expect(form.getByText(/Kontak yang khusus brand ini tetap di bisnis lama/)).toBeInTheDocument();
-    expect(form.getByRole('button', { name: 'Simpan' })).toBeDisabled();
+  /** Nova with Rudi narrowed to Nova Barber (the fixture), or with every contact for all brands. */
+  const withoutNarrowed = (): ClientDetail => {
+    const nova = novaDetail();
+    return {
+      ...nova,
+      businesses: nova.businesses.map((item) => ({ ...item, contacts: item.contacts.map((one) => ({ ...one, brand_id: null })) })),
+    };
+  };
+
+  async function chooseBusiness(form: ReturnType<typeof within>, alias: string) {
     fireEvent.click(form.getByRole('button', { name: /^Bisnis/ }));
-    fireEvent.click(await screen.findByRole('option', { name: 'NOVA' }));
+    fireEvent.click(await screen.findByRole('option', { name: alias }));
+  }
+
+  it('moves a brand with only the business when only the business changed', async () => {
+    const { calls } = serve({ source: withoutNarrowed() });
+    const form = await openBrandMenu('Ganti bisnis atau jenis usaha');
+    expect(form.getByText('Tagihan berikutnya untuk brand ini ikut bisnis yang dipilih.')).toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Simpan' })).toBeDisabled();
+    await chooseBusiness(form, 'NOVA');
     submit(form, 'Simpan');
     await waitFor(() => expect(writes(calls)).toHaveLength(1));
     expect(writes(calls)[0]).toEqual({
@@ -387,6 +433,59 @@ describe('brands', () => {
       body: { business_id: 'biz-nova' },
     });
     expect(await screen.findByText('Brand sekarang di bisnis NOVA.')).toBeInTheDocument();
+  });
+
+  it('blocks a move while contacts are narrowed to the brand, naming them, until the business is set back', async () => {
+    const { calls } = serve();
+    const form = await openBrandMenu('Ganti bisnis atau jenis usaha');
+    await chooseBusiness(form, 'NOVA');
+    expect(form.getByText(/Kontak di bawah hanya mengurus brand ini di bisnis NOVABARBER\./)).toBeInTheDocument();
+    expect(within(form.getByRole('list')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Rudi Hartono']);
+    expect(form.queryByText('Tagihan berikutnya untuk brand ini ikut bisnis yang dipilih.')).not.toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Simpan' })).toBeDisabled();
+
+    await chooseBusiness(form, 'NOVABARBER');
+    expect(form.queryByText('Brand ini masih punya kontak khusus')).not.toBeInTheDocument();
+    expect(form.getByText('Tagihan berikutnya untuk brand ini ikut bisnis yang dipilih.')).toBeInTheDocument();
+    expect(writes(calls)).toHaveLength(0);
+  });
+
+  it('still changes only the business type of a brand with narrowed contacts', async () => {
+    const { calls } = serve();
+    const form = await openBrandMenu('Ganti bisnis atau jenis usaha');
+    fireEvent.click(form.getByRole('button', { name: /Jenis usaha/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Retail' }));
+    expect(form.queryByText('Brand ini masih punya kontak khusus')).not.toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Simpan' })).toBeEnabled();
+    submit(form, 'Simpan');
+    await waitFor(() => expect(writes(calls)).toHaveLength(1));
+    expect(writes(calls)[0].path).toBe('/clients/cln-2/brands/brd-barber/placement');
+    expect(writes(calls)[0].body).toMatchObject({ business_type_id: 'bt-retail' });
+    expect(writes(calls)[0].body).not.toHaveProperty('business_id');
+  });
+
+  it('shows BRAND_CONTACTS_NARROWED with the names from the details, keeps the dialog, and reloads the client', async () => {
+    const { calls } = serve({
+      source: withoutNarrowed(),
+      write: () =>
+        failure(409, 'BRAND_CONTACTS_NARROWED', [
+          { reason: 'contact_narrowed', message: 'x', contact_id: 'ct-9', name: 'Rina Kusuma' },
+          { reason: 'contact_narrowed', message: 'x', contact_id: 'ct-8', name: 'Budi Santoso' },
+        ]),
+    });
+    const form = await openBrandMenu('Ganti bisnis atau jenis usaha');
+    await chooseBusiness(form, 'NOVA');
+    const reads = () => calls.filter((call) => call.method === 'GET' && new URL(call.url).pathname === '/clients/cln-2').length;
+    const before = reads();
+    submit(form, 'Simpan');
+    expect(await form.findByText('Brand ini masih punya kontak khusus')).toBeInTheDocument();
+    expect(form.getByText(/Kontak di bawah hanya mengurus brand ini di bisnis NOVABARBER\./)).toBeInTheDocument();
+    expect(within(form.getByRole('list')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Rina Kusuma',
+      'Budi Santoso',
+    ]);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await waitFor(() => expect(reads()).toBeGreaterThan(before));
   });
 
   it('archives the last brand of a business with a reason', async () => {
@@ -510,12 +609,17 @@ describe('contacts', () => {
     expect((writes(calls)[0].body as { brand_id: string }).brand_id).toBe('brd-barber');
   });
 
-  it('maps CLIENT_CONTACT_BRAND_MISMATCH to the brand field', async () => {
-    serve({ write: () => failure(400, 'CLIENT_CONTACT_BRAND_MISMATCH') });
+  it('shows CLIENT_CONTACT_BRAND_MISMATCH as the dialog alert, without a field error', async () => {
+    serve({ write: () => failure(400, 'CLIENT_CONTACT_BRAND_MISMATCH', [{ field: 'brand_id', reason: 'x', message: 'x' }]) });
     const form = await openAddContact('/clients/cln-2/businesses/biz-barber', 'NOVABARBER');
     fireEvent.change(form.getByLabelText('Nama'), { target: { value: 'Sinta' } });
     submit(form, 'Tambah kontak');
-    expect(await form.findByText('Brand ini ada di bisnis lain. Pilih brand dari bisnis ini.')).toBeInTheDocument();
+    expect(await form.findByText('Brand sudah pindah bisnis')).toBeInTheDocument();
+    expect(
+      form.getByText('Brand yang dipilih sekarang ada di bisnis lain. Muat ulang halaman, lalu pilih lagi Brand yang diurus.'),
+    ).toBeInTheDocument();
+    expect(form.queryByText('Brand ini ada di bisnis lain. Pilih brand dari bisnis ini.')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   async function openEditContact(source: ClientDetail, write?: Serve['write']) {

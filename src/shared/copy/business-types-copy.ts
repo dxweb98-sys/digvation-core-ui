@@ -11,9 +11,16 @@ const id = {
   title: 'Jenis usaha', // bt.title
   lead: 'Pilihan jenis usaha untuk brand. Hanya label: tidak mengatur izin, harga, atau layanan.', // bt.lead
   add: 'Tambah jenis usaha', // bt.add
-  columns: { name: 'Jenis usaha', status: 'Status', updated: 'Diubah', actions: 'Aksi' }, // bt.cName, bt.cStatus, bt.cUpd, bt.cAct
-  /** bt.count: the second part drops when nothing is archived. */
-  count: (all: number, archived: number) => (archived ? `${all} jenis usaha · ${archived} diarsipkan` : `${all} jenis usaha`),
+  columns: { name: 'Jenis usaha', brands: 'Brand', status: 'Status', updated: 'Diubah', actions: 'Aksi' }, // bt.cName, bt.cBrands, bt.cStatus, bt.cUpd, bt.cAct
+  count: (n: number) => `${n} jenis usaha`, // bt.count
+  search: 'Cari kode atau nama', // bt.search
+  statusLabel: 'Status', // bt.cStatus
+  all: 'Semua', // bt.all
+  usedBy: (n: number) => (n ? `Dipakai ${n} brand` : 'Belum dipakai brand'), // bt.usedBy
+  noMatch: ['Tidak ada jenis usaha yang cocok', 'Coba kata kunci atau status lain.'] as Pair, // bt.noneT, bt.noneB
+  clearFilters: 'Hapus filter', // bt.clear
+  inUseTitle: (n: number) => `Masih dipakai ${n} brand`, // bt.inUseT
+  close: 'Tutup',
   status: { ACTIVE: 'Aktif', ARCHIVED: 'Diarsipkan' }, // bt.st.*
   actionsFor: (name: string) => `Aksi untuk ${name}`, // bt.actFor
   rename: 'Ubah nama', // bt.mEdit
@@ -54,7 +61,7 @@ const id = {
   reasonEmpty: 'Isi alasannya.', // bt.err.r
   inUse: [
     'Masih dipakai brand',
-    'Jenis usaha ini belum bisa diarsipkan. Ganti dulu jenis usaha brand yang memakainya: buka halaman brand, lalu menu ⋯ › Ganti bisnis atau jenis usaha.',
+    'Ganti dulu jenis usaha setiap brand yang memakainya, termasuk brand yang sudah diarsipkan: buka halaman brand, lalu menu ⋯ › Ganti bisnis atau jenis usaha. Brand milik klien yang diarsipkan baru bisa diubah setelah kliennya diaktifkan lagi.',
   ] as Pair, // bt.srv.inUse.*
   statusChanged: ['Status sudah berubah sejak halaman dibuka', 'Muat ulang halaman, lalu coba lagi.'] as Pair, // bt.srv.changed.*
 };
@@ -65,8 +72,16 @@ const en: BusinessTypesCopy = {
   title: 'Business types',
   lead: 'The business types a brand can choose. A label only: it never sets permissions, prices, or services.',
   add: 'Add business type',
-  columns: { name: 'Business type', status: 'Status', updated: 'Updated', actions: 'Actions' },
-  count: (all, archived) => (archived ? `${all} business types · ${archived} archived` : `${all} business types`),
+  columns: { name: 'Business type', brands: 'Brands', status: 'Status', updated: 'Updated', actions: 'Actions' },
+  count: (n) => `${n} ${n === 1 ? 'business type' : 'business types'}`,
+  search: 'Search code or name',
+  statusLabel: 'Status',
+  all: 'All',
+  usedBy: (n) => (n ? `Used by ${n} ${n === 1 ? 'brand' : 'brands'}` : 'Not used by any brand'),
+  noMatch: ['No matching business types', 'Try another keyword or status.'],
+  clearFilters: 'Clear filters',
+  inUseTitle: (n) => `Still used by ${n} ${n === 1 ? 'brand' : 'brands'}`,
+  close: 'Close',
   status: { ACTIVE: 'Active', ARCHIVED: 'Archived' },
   actionsFor: (name) => `Actions for ${name}`,
   rename: 'Rename',
@@ -106,7 +121,7 @@ const en: BusinessTypesCopy = {
   reasonEmpty: 'Enter a reason.',
   inUse: [
     'Still used by brands',
-    'This business type can’t be archived yet. First change the business type of the brands that use it: open the brand page, then the ⋯ menu › Change business or business type.',
+    'First change the business type of every brand that uses it, archived brands included: open the brand page, then the ⋯ menu › Change business or business type. A brand of an archived client can be changed only after the client is reactivated.',
   ],
   statusChanged: ['The status changed after this page opened', 'Reload the page, then try again.'],
 };

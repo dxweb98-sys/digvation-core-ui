@@ -1,12 +1,13 @@
-import { DAlert } from '@digvation/ui';
-import { useState, type FormEvent } from 'react';
+import { DAlert, DDialog } from '@digvation/ui';
+import { useId, useState, type FormEvent } from 'react';
 import { isApiError } from '../../../shared/api/api-error';
 import { useApiMutation } from '../../../shared/api/use-api-mutation';
 import { useBusinessTypesCopy } from '../../../shared/copy/business-types-copy';
 import { useManageCopy } from '../../../shared/copy/manage-copy';
 import { useFieldErrors } from '../../../shared/forms/use-field-errors';
 import { AppInput, focusFirstInvalid } from '../../../shared/ui/form-fields';
-import { businessTypesApi, type BusinessType } from '../clients-api';
+import { AppAction } from '../../../shared/ui/app-action';
+import { businessTypesApi, type BusinessType, type BusinessTypeListItem } from '../clients-api';
 import { businessTypeKeys, clientKeys } from '../clients-queries';
 import { BUSINESS_TYPE_CODE } from '../client-rules';
 import { dialogAlert, fieldDetails } from './manage/manage-errors';
@@ -216,11 +217,14 @@ function RenameForm({ open, type, onClose }: { open: boolean; type: BusinessType
   );
 }
 
-/** Archive or reactivate (design 09, section D): PATCH /business-types/{id}/status {target_status, reason}. */
-export function BusinessTypeStatusDialog({ type, onClose }: { type: BusinessType | null; onClose: () => void }) {
+/**
+ * Archive or reactivate (design 09, section D): PATCH /business-types/{id}/status {target_status, reason}.
+ * A type that brands still use is not archived: the dialog only says so (design 12, board T22).
+ */
+export function BusinessTypeStatusDialog({ type, onClose }: { type: BusinessTypeListItem | null; onClose: () => void }) {
   const copy = useBusinessTypesCopy();
   const shared = useManageCopy();
-  const [shown, setShown] = useState<BusinessType | null>(type);
+  const [shown, setShown] = useState<BusinessTypeListItem | null>(type);
   if (type && type !== shown) setShown(type);
   const archiving = shown?.status === 'ACTIVE';
 
@@ -237,6 +241,10 @@ export function BusinessTypeStatusDialog({ type, onClose }: { type: BusinessType
       onSuccess: onClose,
     },
   );
+
+  if (shown && archiving && shown.brand_count > 0) {
+    return <BusinessTypeInUseDialog open={type !== null} type={shown} onClose={onClose} />;
+  }
 
   return (
     <ReasonDialog
@@ -265,4 +273,40 @@ export function BusinessTypeStatusDialog({ type, onClose }: { type: BusinessType
       }}
     />
   );
+}
+
+/** The archive dialog of a type in use: the warning, no reason field, one Tutup button (board T22). */
+function BusinessTypeInUseDialog({ open, type, onClose }: { open: boolean; type: BusinessTypeListItem; onClose: () => void }) {
+  const copy = useBusinessTypesCopy();
+  const alertId = useId();
+  return (
+    <DDialog
+      open={open}
+      onClose={onClose}
+      size="sm"
+      overlayClassName="app-dialog-overlay"
+      title={copy.archiveTitle(type.name)}
+      description={<span className="business-types-code">{type.code}</span>}
+      footer={
+        <div className="clients-dialog-actions">
+          <AppAction tone="secondary" onClick={onClose}>
+            {copy.close}
+          </AppAction>
+        </div>
+      }
+    >
+      <div id={alertId} ref={(node) => markAlertDialog(node, alertId)}>
+        <DAlert variant="warning" title={copy.inUseTitle(type.brand_count)}>
+          {copy.inUse[1]}
+        </DAlert>
+      </div>
+    </DDialog>
+  );
+}
+
+/** Gives the DDialog section the alertdialog role, described by the warning (as ReasonDialog's alertDialog form). */
+function markAlertDialog(node: HTMLElement | null, describedBy: string) {
+  const section = node?.closest('section[role]');
+  section?.setAttribute('role', 'alertdialog');
+  section?.setAttribute('aria-describedby', describedBy);
 }

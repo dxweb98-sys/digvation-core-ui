@@ -106,7 +106,7 @@ function LegalEntityForm({
         setAlert(
           dialogAlert(cause, copy, {
             LEGAL_ENTITY_IN_USE: text.inUse,
-            LEGAL_ENTITY_ARCHIVED: copy.statusChanged,
+            LEGAL_ENTITY_ARCHIVED: text.archivedRefusal,
             LEGAL_ENTITY_INVALID_TRANSITION: copy.statusChanged,
           }),
         );

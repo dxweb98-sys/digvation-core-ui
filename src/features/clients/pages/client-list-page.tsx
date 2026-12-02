@@ -10,7 +10,7 @@ import { StateBlock } from '../../../shared/ui/state-block';
 import { useListState } from '../../../shared/ui/use-list-state';
 import { PERMISSIONS } from '../../auth/permissions';
 import { usePermissions } from '../../auth/use-permissions';
-import type { Client, ClientStatus } from '../clients-api';
+import type { ClientListItem as Client, ClientStatus } from '../clients-api';
 import { clientPaths } from '../client-paths';
 import { CLIENT_STATUSES } from '../client-rules';
 import { useClientsCopy } from '../../../shared/copy/clients-copy';
@@ -70,6 +70,27 @@ export function ClientListPage() {
               {line}
             </span>
           ))}
+        </span>
+      ),
+    },
+    // In the mobile card DDataTable shows these as "Bisnis: {n}  Brand aktif: {n}" (board K39).
+    {
+      key: 'business_count',
+      label: copy.columns.businesses,
+      align: 'right',
+      render: (client) => (
+        <span className={`clients-num${client.status === 'ARCHIVED' ? ' clients-dim' : ''}`}>
+          {client.business_count}
+        </span>
+      ),
+    },
+    {
+      key: 'brand_count',
+      label: copy.columns.activeBrands,
+      align: 'right',
+      render: (client) => (
+        <span className={`clients-num${client.status === 'ARCHIVED' ? ' clients-dim' : ''}`}>
+          {client.brand_count}
         </span>
       ),
     },

@@ -7,21 +7,25 @@ import { brandDetail, client, detail, novaDetail } from '../../../test/clients-f
 import { envelope, failure, mockFetch, type RecordedCall } from '../../../test/fetch-mock';
 import { renderApp } from '../../../test/render-app';
 import { chooseFilter } from '../../../test/table';
-import type { Client, ClientDetail } from '../clients-api';
+import type { ClientDetail, ClientListItem } from '../clients-api';
 import { BrandPage } from './brand-page';
 import { BusinessPage } from './business-page';
 import { ClientDetailPage } from './client-detail-page';
 import { ClientListPage } from './client-list-page';
 
-const CLIENTS: Client[] = [
-  client(),
-  client({ id: 'cln-2', code: 'DCLN-261124-0002', full_name: 'Nova Beauty Salon', email: 'owner@nova-salon.invalid', phone: '6281200000002' }),
-  client({ id: 'cln-3', code: 'DCLN-261102-0001', full_name: 'Toko Lama Jaya', status: 'ARCHIVED' }),
+const CLIENTS: ClientListItem[] = [
+  { ...client(), business_count: 1, brand_count: 1 },
+  {
+    ...client({ id: 'cln-2', code: 'DCLN-261124-0002', full_name: 'Nova Beauty Salon', email: 'owner@nova-salon.invalid', phone: '6281200000002' }),
+    business_count: 2,
+    brand_count: 3,
+  },
+  { ...client({ id: 'cln-3', code: 'DCLN-261102-0001', full_name: 'Toko Lama Jaya', status: 'ARCHIVED' }), business_count: 1, brand_count: 0 },
 ];
 
 interface Serve {
   permissions?: string[];
-  items?: Client[];
+  items?: ClientListItem[];
   details?: Record<string, ClientDetail>;
 }
 
@@ -100,8 +104,28 @@ describe('clients list', () => {
     await waitFor(() => expect(listCalls(calls).some((call) => call.url.includes('status=ARCHIVED'))).toBe(true));
     expect(await screen.findByText('1 klien · Status: Diarsipkan')).toBeInTheDocument();
 
-    fireEvent.change(screen.getAllByPlaceholderText('Cari kode atau nama')[0], { target: { value: 'toko' } });
+    fireEvent.change(screen.getAllByPlaceholderText('Cari klien, bisnis, atau brand')[0], { target: { value: 'toko' } });
     await waitFor(() => expect(listCalls(calls).some((call) => call.url.includes('search=toko'))).toBe(true), { timeout: 2000 });
+  });
+
+  it('shows the business and active brand counts after Kontak, right-aligned, and on one card line', async () => {
+    serve();
+    renderPages('/clients');
+    const table = within(await screen.findByRole('table'));
+    await table.findByText('Nova Beauty Salon');
+    const headers = table.getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headers.slice(0, 6)).toEqual(['Klien', 'Kontak', 'Bisnis', 'Brand aktif', 'Status', 'Terdaftar']);
+    const nova = table.getByText('Nova Beauty Salon').closest('tr')!;
+    const cells = within(nova).getAllByRole('cell');
+    expect(cells[2]).toHaveTextContent('2');
+    expect(cells[3]).toHaveTextContent('3');
+    expect(cells[2].className).toContain('text-right');
+    expect(cells[3].className).toContain('text-right');
+
+    // The mobile card (DDataTable's own list) shows "Bisnis: 2" and "Brand aktif: 3" on one line.
+    const card = screen.getAllByText('Nova Beauty Salon').map((node) => node.closest('.p-4')).find(Boolean)!;
+    expect(card).toHaveTextContent('Bisnis: 2');
+    expect(card).toHaveTextContent('Brand aktif: 3');
   });
 
   it('opens the detail from a row click and from the row link', async () => {

@@ -1,4 +1,5 @@
 import { DAlert } from '@digvation/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { isApiError } from '../../../../shared/api/api-error';
 import { useApiMutation } from '../../../../shared/api/use-api-mutation';
@@ -10,7 +11,7 @@ import { clientKeys, useActiveBusinessTypes } from '../../clients-queries';
 import { useManageCopy } from '../../../../shared/copy/manage-copy';
 import { HEX_COLOR, OTHER_TYPE, businessTypeBody, changedFields, placementChanges } from '../../manage-rules';
 import { dialogAlert, fieldDetails } from './manage-errors';
-import { ManageDialog, type DialogAlert } from './manage-dialog';
+import { ManageDialog, NameList, type DialogAlert } from './manage-dialog';
 import { ReasonDialog } from './reason-dialog';
 
 function ColorField({
@@ -270,17 +271,22 @@ function BrandForm({
   );
 }
 
-/**
- * Move a brand to another business of the client or change its business type
- * (PATCH …/brands/{brandId}/placement), sending only what changed (design 08, M15).
- */
-export function MoveBrandDialog(props: {
+type MoveBrandProps = {
   open: boolean;
   onClose: () => void;
   clientId: string;
   brand: BrandDetail;
   businesses: readonly Pick<Business, 'id' | 'alias'>[];
-}) {
+  /** The contacts of the brand's current business narrowed to this brand (D44). */
+  narrowedContacts: readonly { name: string }[];
+};
+
+/**
+ * Move a brand to another business of the client or change its business type
+ * (PATCH …/brands/{brandId}/placement), sending only what changed (design 08,
+ * M15). A move is refused while contacts are narrowed to the brand (design 12, M29–M31).
+ */
+export function MoveBrandDialog(props: MoveBrandProps) {
   const [opening, setOpening] = useState(0);
   const [wasOpen, setWasOpen] = useState(props.open);
   if (props.open !== wasOpen) {
@@ -290,20 +296,9 @@ export function MoveBrandDialog(props: {
   return <MoveBrandForm key={opening} {...props} />;
 }
 
-function MoveBrandForm({
-  open,
-  onClose,
-  clientId,
-  brand,
-  businesses,
-}: {
-  open: boolean;
-  onClose: () => void;
-  clientId: string;
-  brand: BrandDetail;
-  businesses: readonly Pick<Business, 'id' | 'alias'>[];
-}) {
+function MoveBrandForm({ open, onClose, clientId, brand, businesses, narrowedContacts }: MoveBrandProps) {
   const copy = useManageCopy();
+  const queryClient = useQueryClient();
   const text = copy.brand;
   const formId = 'brand-move-form';
   const [businessId, setBusinessId] = useState(brand.business_id);
@@ -323,12 +318,17 @@ function MoveBrandForm({
 
   const body = placementChanges(brand, { businessId, type, custom });
   const changed = Object.keys(body).length > 0;
+  // Moving to another business while contacts are narrowed to the brand is refused (D44);
+  // changing only the business type is not.
+  const moving = businessId !== brand.business_id;
+  const blocked = moving && narrowedContacts.length > 0;
+  const refusedNarrowed = alert?.[2] !== undefined;
   const typeError = attempted && !type ? text.typeEmpty : undefined;
   const customError = attempted && type === OTHER_TYPE && !custom.trim() ? copy.required : undefined;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (move.isPending || !changed) return;
+    if (move.isPending || !changed || blocked) return;
     setAttempted(true);
     setAlert(null);
     if (!type || (type === OTHER_TYPE && !custom.trim())) {
@@ -338,6 +338,13 @@ function MoveBrandForm({
     try {
       await move.mutateAsync(body);
     } catch (cause) {
+      if (isApiError(cause) && cause.code === 'BRAND_CONTACTS_NARROWED') {
+        const names = cause.details.flatMap((detail) => (detail.name ? [detail.name] : []));
+        setAlert([text.narrowedTitle, text.narrowedBody(brand.business.alias), names]);
+        // Refresh the business data so the contacts the page knows about are current.
+        void queryClient.invalidateQueries({ queryKey: clientKeys.detail(clientId) });
+        return;
+      }
       setAlert(dialogAlert(cause, copy, { BRAND_INVALID_TRANSITION: copy.statusChanged }));
     }
   }
@@ -354,7 +361,7 @@ function MoveBrandForm({
       pendingLabel={copy.saving}
       cancelLabel={copy.cancel}
       pending={move.isPending}
-      canSubmit={changed}
+      canSubmit={changed && !blocked && !(moving && refusedNarrowed)}
       onSubmit={submit}
     >
       <AppSelect
@@ -363,7 +370,11 @@ function MoveBrandForm({
         placeholder={text.moveBusinessPlaceholder}
         options={businesses.map((item) => ({ value: item.id, label: item.alias }))}
         value={businessId}
-        onChange={(value) => value && setBusinessId(String(value))}
+        onChange={(value) => {
+          if (!value) return;
+          setBusinessId(String(value));
+          if (refusedNarrowed) setAlert(null);
+        }}
       />
       <BusinessTypeField
         enabled={open}
@@ -374,9 +385,16 @@ function MoveBrandForm({
         onType={setType}
         onCustom={setCustom}
       />
-      <DAlert variant="info" title={text.moveNote[0]}>
-        {text.moveNote[1]}
-      </DAlert>
+      {blocked && !refusedNarrowed ? (
+        <DAlert variant="warning" title={text.narrowedTitle}>
+          {text.narrowedBody(brand.business.alias)}
+          <NameList names={narrowedContacts.map((contact) => contact.name)} />
+        </DAlert>
+      ) : (
+        <DAlert variant="info" title={text.moveNote[0]}>
+          {text.moveNote[1]}
+        </DAlert>
+      )}
     </ManageDialog>
   );
 }

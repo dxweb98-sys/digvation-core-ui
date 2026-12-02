@@ -35,7 +35,7 @@ The mobile card shows `Bisnis: {a}` and `Brand aktif: {b}` on one line under the
 | `bt.cBrands` (new column) | Brand | Brands |
 | `bt.usedBy` (new, mobile card) | Dipakai {a} brand · for 0: Belum dipakai brand | Used by {a} brand / brands · for 0: Not used by any brand |
 | `bt.count` (changed) | {a} jenis usaha | {a} business type / business types |
-| `bt.showing` (new, pagination) | Menampilkan {a} dari {b} jenis usaha | Showing {a} of {b} business types |
+| `bt.showing` (not used) | Pagination text comes from DDataTable, like the other lists | — |
 | `bt.noneT` (new) | Tidak ada jenis usaha yang cocok | No matching business types |
 | `bt.noneB` (new) | Coba kata kunci atau status lain. | Try another keyword or status. |
 | `bt.clear` (new) | Hapus filter | Clear filters |

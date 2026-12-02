@@ -45,6 +45,10 @@ const id = {
     deleteTitle: (alias: string) => `Hapus bisnis ${alias}?`, // mg.bizDelT
     deleteMessage: 'Bisnis ini belum punya brand, kontak, atau badan hukum. Menghapusnya tidak bisa dibatalkan.', // mg.bizDelB
     notEmpty: ['Bisnis tidak bisa dihapus', 'Bisnis ini masih punya brand, kontak, atau badan hukum.'] as Pair, // mg.srv.notEmpty
+    lastBusiness: [
+      'Bisnis tidak bisa dihapus',
+      'Ini satu-satunya bisnis klien ini. Setiap klien perlu minimal satu bisnis.',
+    ] as Pair, // mg.srv.lastBiz
     deleted: (alias: string) => `Bisnis ${alias} dihapus.`, // mg.bizDeleted
   },
 
@@ -74,7 +78,11 @@ const id = {
     reactivate: 'Aktifkan lagi', // mg.reactBtn
     reactivateTitle: 'Aktifkan lagi badan hukum', // mg.leReactT
     reactivateMessage: 'Tagihan berikutnya kembali atas nama badan hukum ini.', // mg.leReactB
-    archivedNote: 'Tagihan berikutnya atas nama alias bisnis.', // mg.leArchivedNote
+    archivedNote: 'Tagihan berikutnya atas nama alias bisnis. Selama diarsipkan, data badan hukum ini tidak bisa diubah.', // mg.leArchivedNote
+    archivedRefusal: [
+      'Badan hukum sudah diarsipkan',
+      'Muat ulang halaman. Untuk mengubah datanya, aktifkan lagi badan hukum ini dulu.',
+    ] as Pair, // mg.srv.leArchived
     archived: 'Badan hukum diarsipkan.', // mg.leArchived
     reactivated: 'Badan hukum aktif lagi.', // mg.leReacted
   },
@@ -103,8 +111,11 @@ const id = {
     moveBusinessPlaceholder: 'Pilih bisnis', // mg.bizPh
     moveNote: [
       'Berlaku untuk tagihan berikutnya', // mg.afterT
-      'Tagihan berikutnya untuk brand ini ikut bisnis yang dipilih. Kontak yang khusus brand ini tetap di bisnis lama dan tidak lagi dipakai untuk brand ini. Tambahkan kontaknya di bisnis baru.', // mg.moveB
+      'Tagihan berikutnya untuk brand ini ikut bisnis yang dipilih.', // mg.moveB
     ] as Pair,
+    narrowedTitle: 'Brand ini masih punya kontak khusus', // mg.narrowT
+    narrowedBody: (alias: string) =>
+      `Kontak di bawah hanya mengurus brand ini di bisnis ${alias}. Sebelum pindah, buka bisnis ${alias}, lalu ubah Brand yang diurus menjadi Semua brand di bisnis ini, atau hapus kontaknya.`, // mg.narrowB
     moved: (alias: string) => `Brand sekarang di bisnis ${alias}.`, // mg.moved
     archive: 'Arsipkan brand', // mg.brArchT
     archiveConfirm: 'Arsipkan', // mg.archBtn
@@ -145,6 +156,10 @@ const id = {
     allBrands: 'Semua brand di bisnis ini', // mg.allBrands
     brandHint: 'Pilih satu brand bila kontak ini hanya mengurus brand itu.', // mg.forBrandHint
     brandMismatch: 'Brand ini ada di bisnis lain. Pilih brand dari bisnis ini.', // mg.err.brandMismatch
+    brandMoved: [
+      'Brand sudah pindah bisnis',
+      'Brand yang dipilih sekarang ada di bisnis lain. Muat ulang halaman, lalu pilih lagi Brand yang diurus.',
+    ] as Pair, // mg.srv.brandMoved
     added: 'Kontak ditambahkan.', // mg.ctAdded
     saved: 'Perubahan disimpan.', // mg.saved
     partial: ['Sebagian perubahan sudah tersimpan', 'Data kontak sudah dimuat ulang. Periksa lagi, lalu simpan bagian yang belum masuk.'] as Pair, // mg.srv.partial
@@ -196,6 +211,7 @@ const en: ManageCopy = {
     deleteTitle: (alias) => `Delete business ${alias}?`,
     deleteMessage: 'This business has no brands, contacts, or legal entity. Deleting it can’t be undone.',
     notEmpty: ['The business can’t be deleted', 'This business still has brands, contacts, or a legal entity.'],
+    lastBusiness: ['The business can’t be deleted', 'This is the client’s only business. Every client needs at least one business.'],
     deleted: (alias) => `Business ${alias} deleted.`,
   },
 
@@ -225,7 +241,8 @@ const en: ManageCopy = {
     reactivate: 'Reactivate',
     reactivateTitle: 'Reactivate legal entity',
     reactivateMessage: 'The next invoices are billed to this legal entity again.',
-    archivedNote: 'The next invoices are issued under the business alias.',
+    archivedNote: 'The next invoices are issued under the business alias. While archived, this legal entity can’t be changed.',
+    archivedRefusal: ['The legal entity is archived', 'Reload the page. To change its data, reactivate the legal entity first.'],
     archived: 'Legal entity archived.',
     reactivated: 'Legal entity active again.',
   },
@@ -254,8 +271,11 @@ const en: ManageCopy = {
     moveBusinessPlaceholder: 'Choose a business',
     moveNote: [
       'Applies to the next invoices',
-      'The next invoices for this brand follow the chosen business. Contacts for this brand only stay in the old business and no longer serve it. Add its contacts in the new business.',
+      'The next invoices for this brand follow the chosen business.',
     ],
+    narrowedTitle: 'This brand still has its own contacts',
+    narrowedBody: (alias) =>
+      `The contacts below handle only this brand in business ${alias}. Before moving, open business ${alias} and set Brand handled to Every brand of this business, or delete the contact.`,
     moved: (alias) => `The brand is now in business ${alias}.`,
     archive: 'Archive brand',
     archiveConfirm: 'Archive',
@@ -296,6 +316,10 @@ const en: ManageCopy = {
     allBrands: 'Every brand of this business',
     brandHint: 'Choose one brand when this contact handles that brand only.',
     brandMismatch: 'This brand is in another business. Choose a brand of this business.',
+    brandMoved: [
+      'The brand moved to another business',
+      'The chosen brand is now in another business. Reload the page, then choose Brand handled again.',
+    ],
     added: 'Contact added.',
     saved: 'Changes saved.',
     partial: ['Some changes are already saved', 'The contact data has been reloaded. Check it, then save the part that didn’t go through.'],

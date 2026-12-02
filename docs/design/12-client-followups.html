@@ -397,7 +397,7 @@ body{margin:0;background:#e9e7e3;font:14px/1.55 Inter,system-ui,sans-serif;color
 
 <h3>C. Jenis usaha (09) — D47, D48</h3><ul>
 <li>Toolbar DDataTable: DSearchInput "Cari kode atau nama" (<code>search</code>), tombol filter → DSelectFilter <b>Status</b> (Semua, Aktif, Diarsipkan → <code>status=ACTIVE|ARCHIVED</code>). Meta "{n} jenis usaha" dari <code>pagination.total</code> + " · Status: {nilai}" bila difilter. Ganti cari atau filter kembali ke halaman 1.</li>
-<li>Paginasi DDataTable (<code>page</code>, <code>limit</code> 20). Urutan tetap: aktif dulu, lalu nama.</li>
+<li>Paginasi DDataTable (<code>page</code>, <code>limit</code> 20). Urutan mengikuti server (nama); status dipisah lewat filter, bukan diurutkan ulang per halaman (PO 3 Des 2026).</li>
 <li>Kolom <b>Brand</b> (angka, setelah Jenis usaha) = <code>brand_count</code>, termasuk brand diarsipkan. Kartu HP: "Dipakai {n} brand" atau "Belum dipakai brand".</li>
 <li>Tidak ada hasil karena cari/filter: empty state "Tidak ada jenis usaha yang cocok" + "Hapus filter" (reset cari dan status). Daftar kosong total tetap seperti T14.</li>
 <li>Arsipkan jenis usaha dengan <code>brand_count &gt; 0</code>: dialog berisi DAlert warning "Masih dipakai {n} brand" + teks <code>bt.srv.inUse</code>, tanpa teks dan field alasan, satu tombol "Tutup". Dengan <code>brand_count = 0</code> dialog seperti T09.</li>
