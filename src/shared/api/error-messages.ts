@@ -1,220 +1,137 @@
+import { getDisplayLocale, type DisplayLocale } from '../format/locale';
 import { ApiError, type ApiErrorDetail } from './api-error';
 import type { ErrorCode } from './types';
 
+type Localized = Record<DisplayLocale, string>;
+
 /**
- * Operator-facing Indonesian messages per stable CORE error code. CORE's own
- * `message` is English and meant for developers; it is never shown as is.
- * Codes not listed fall back to a message for their HTTP status.
+ * Operator-facing messages per stable CORE error code, in the display locale
+ * (docs/design/14-copy.md, tables C1–C3). CORE's own `message` is meant for
+ * developers and is never shown as is. Only the codes core-v2 throws are listed;
+ * any other code falls back to the message for its HTTP status.
  */
-const MESSAGES: Partial<Record<ErrorCode | 'NETWORK_ERROR', string>> = {
-  NETWORK_ERROR: 'Tidak bisa terhubung ke server CORE. Periksa koneksi lalu coba lagi.',
-  BAD_REQUEST: 'Permintaan tidak valid. Periksa kembali isian Anda.',
-  VALIDATION_ERROR: 'Ada isian yang belum benar. Periksa kolom yang ditandai.',
-  UNAUTHORIZED: 'Sesi Anda sudah berakhir. Silakan masuk lagi.',
-  FORBIDDEN: 'Anda tidak punya izin untuk tindakan ini.',
-  NOT_FOUND: 'Data tidak ditemukan. Mungkin sudah dihapus.',
-  RESOURCE_NOT_FOUND: 'Data tidak ditemukan. Mungkin sudah dihapus.',
-  CONFLICT: 'Data sudah berubah atau bentrok dengan data lain. Muat ulang lalu coba lagi.',
-  RESOURCE_CONFLICT: 'Data sudah berubah atau bentrok dengan data lain. Muat ulang lalu coba lagi.',
-  RELATION_CONFLICT: 'Data ini masih dipakai data lain sehingga tidak bisa diubah.',
-  RELATION_CONSTRAINT_VIOLATION: 'Data ini masih dipakai data lain sehingga tidak bisa diubah.',
-  BUSINESS_RULE_VIOLATION: 'Tindakan ini tidak diizinkan oleh aturan bisnis.',
-  RATE_LIMITED: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
-  TRANSACTION_RETRY_EXHAUSTED: 'Server sedang sibuk. Coba lagi sebentar lagi.',
-  INTERNAL_SERVER_ERROR: 'Terjadi kesalahan di server. Coba lagi, atau hubungi tim teknis.',
-  BAD_GATEWAY: 'Server CORE sedang tidak bisa dihubungi. Coba lagi sebentar lagi.',
-  SERVICE_UNAVAILABLE: 'Server CORE sedang tidak tersedia. Coba lagi sebentar lagi.',
-  GATEWAY_TIMEOUT: 'Server CORE terlalu lama merespons. Coba lagi.',
-  DATABASE_VALUE_TOO_LONG: 'Ada isian yang terlalu panjang.',
-  DATABASE_CONNECTION_TIMEOUT: 'Server sedang sibuk. Coba lagi sebentar lagi.',
-  AUTH_CSRF_INVALID: 'Sesi keamanan tidak cocok. Muat ulang halaman lalu coba lagi.',
-
-  USER_NOT_FOUND: 'User tidak ditemukan.',
-  USER_INVALID_TRANSITION: 'Status user tidak bisa diubah ke status itu.',
-  USER_SELF_DEACTIVATION: 'Anda tidak bisa menonaktifkan akun Anda sendiri.',
-  USER_STATUS_FORBIDDEN: 'Status user ini tidak boleh Anda ubah.',
-  USER_IDENTITY_CONFLICT: 'Email atau username sudah dipakai user lain.',
-  ROLE_NOT_FOUND: 'Role tidak ditemukan.',
-  ROLE_NOT_ASSIGNABLE: 'Role ini tidak bisa diberikan ke user.',
-  ROLE_SLUG_CONFLICT: 'Kode role sudah dipakai. Gunakan kode lain.',
-  ROLE_SYSTEM_IMMUTABLE: 'Role sistem tidak bisa diubah atau dihapus.',
-  ROLE_INACTIVE: 'Role ini tidak aktif.',
-  ROLE_ASSIGNMENT_FORBIDDEN: 'Anda tidak boleh memberikan role ini.',
-  LAST_SUPER_ADMIN: 'Harus tetap ada minimal satu Super Admin yang aktif.',
-  PERMISSION_NOT_FOUND: 'Permission tidak ditemukan.',
-  PERMISSION_NOT_GRANTABLE: 'Permission ini tidak bisa diberikan ke role.',
-  INVITATION_NOT_FOUND: 'Undangan tidak ditemukan.',
-  INVITATION_ACCESS_FORBIDDEN: 'Anda tidak boleh mengelola undangan ini.',
-  INVITATION_INVALID: 'Undangan tidak valid atau sudah kedaluwarsa.',
-  INVITATION_ALREADY_ACCEPTED: 'Undangan ini sudah diterima.',
-  INVITATION_ALREADY_REVOKED: 'Undangan ini sudah dibatalkan.',
-  INVITATION_EMAIL_REGISTERED: 'Email ini sudah terdaftar sebagai user.',
-  INVITATION_EMAIL_PENDING: 'Email ini masih punya undangan yang belum diterima.',
-  INVITATION_DELIVERY_FAILED: 'Undangan tersimpan, tetapi email gagal dikirim.',
-
-  PRODUCT_NOT_FOUND: 'Product tidak ditemukan.',
-  PRODUCT_CODE_CONFLICT: 'Kode product sudah dipakai. Gunakan kode lain.',
-  PRODUCT_INVALID_TRANSITION: 'Status product tidak bisa diubah ke status itu.',
-  PRODUCT_FEATURES_NOT_RETIRED: 'Pensiunkan semua feature product ini terlebih dahulu.',
-  PRODUCT_MANIFEST_FORMAT_LOCKED: 'Format manifest product ini sudah terkunci.',
-  PRODUCT_HAS_OPEN_SERVICES: 'Product ini masih dipakai service client yang belum ditutup.',
-  PRODUCT_HOSTED: 'Product ini masih terpasang di sebuah instalasi.',
-  CAPABILITY_NOT_FOUND: 'Capability tidak ditemukan.',
-  CAPABILITY_CODE_CONFLICT: 'Kode capability sudah dipakai. Gunakan kode lain.',
-  CAPABILITY_INVALID_TRANSITION: 'Status capability tidak bisa diubah ke status itu.',
-  CATALOG_ITEM_NOT_ACTIVE: 'Item catalog ini tidak aktif.',
-  FEATURE_NOT_FOUND: 'Feature tidak ditemukan.',
-  FEATURE_CODE_CONFLICT: 'Kode feature sudah dipakai di product ini.',
-  FEATURE_INVALID_TRANSITION: 'Status feature tidak bisa diubah ke status itu.',
-  FEATURE_IN_USE: 'Feature ini masih dipakai service client.',
-  PRODUCT_CAPABILITY_NOT_FOUND: 'Capability ini tidak terhubung ke product.',
-  PRODUCT_CAPABILITY_ALREADY_LINKED: 'Capability ini sudah terhubung ke product.',
-  PRODUCT_CAPABILITY_RETIRED: 'Hubungan capability ini sudah dipensiunkan.',
-  ADD_ON_NOT_FOUND: 'Add-on tidak ditemukan.',
-  ADD_ON_CODE_CONFLICT: 'Kode add-on sudah dipakai di product ini.',
-  ADD_ON_INVALID_TRANSITION: 'Status add-on tidak bisa diubah ke status itu.',
-  ADD_ON_GRANT_INVALID: 'Isi add-on tidak valid untuk product ini.',
-  ADD_ON_GRANT_REQUIRED: 'Add-on harus memberikan minimal satu feature atau capability.',
-  ADD_ON_IN_USE: 'Add-on ini masih dipakai service atau contract client.',
-  PRICE_NOT_FOUND: 'Harga tidak ditemukan.',
-  RELEASE_NOT_FOUND: 'Release tidak ditemukan.',
-  RELEASE_VERSION_CONFLICT: 'Versi release ini sudah ada.',
-  RELEASE_INVALID_TRANSITION: 'Status release tidak bisa diubah ke status itu.',
-  RELEASE_NOT_EDITABLE: 'Release ini sudah tidak bisa diubah.',
-  RELEASE_ARTIFACT_REQUIRED: 'Lengkapi artefak release sebelum menerbitkannya.',
-  RELEASE_TARGETED: 'Release ini masih menjadi target instalasi.',
-
-  CLIENT_NOT_FOUND: 'Client tidak ditemukan.',
-  CLIENT_ARCHIVED: 'Client ini sudah diarsipkan sehingga tidak bisa diubah.',
-  CLIENT_INVALID_TRANSITION: 'Status client tidak bisa diubah ke status itu.',
-  CLIENT_HAS_OPEN_SERVICES:
-    'Client belum bisa diarsipkan karena masih punya service yang belum ditutup. Tutup semua servicenya dulu.',
-  CLIENT_HAS_UNSETTLED_INVOICES:
-    'Client belum bisa diarsipkan karena masih ada invoice yang belum lunas.',
-  CLIENT_HAS_CREDIT:
-    'Client belum bisa diarsipkan karena masih punya saldo kredit. Alokasikan atau kembalikan kreditnya dulu.',
-  BRAND_NOT_FOUND: 'Brand tidak ditemukan.',
-  BRAND_INVALID_TRANSITION: 'Status brand tidak bisa diubah ke status itu.',
-  BRAND_HAS_OPEN_SERVICES:
-    'Brand belum bisa diarsipkan karena masih dipakai service yang belum ditutup.',
-  BRAND_HAS_UNSETTLED_INVOICES:
-    'Brand belum bisa diarsipkan karena masih ada invoice yang belum lunas.',
-  CLIENT_CONTACT_NOT_FOUND: 'Kontak tidak ditemukan.',
-  CLIENT_CONTACT_BRAND_MISMATCH: 'Brand kontak harus milik client yang sama.',
-  CLIENT_CONTACT_EMAIL_REQUIRED: 'Kontak penagihan wajib punya email.',
-
-  SERVICE_NOT_FOUND: 'Service tidak ditemukan.',
-  SERVICE_ALREADY_EXISTS: 'Brand ini sudah punya service untuk product tersebut.',
-  SERVICE_INVALID_TRANSITION: 'Status service tidak bisa diubah ke status itu.',
-  SERVICE_CLOSED: 'Service ini sudah ditutup.',
-  SERVICE_CLIENT_NOT_ACTIVE: 'Client harus aktif untuk membuat atau mengubah service.',
-  SERVICE_BRAND_NOT_ACTIVE: 'Brand harus aktif untuk membuat atau mengubah service.',
-  SERVICE_PRODUCT_NOT_ACTIVE: 'Product harus aktif untuk dipakai service.',
-  SERVICE_FEATURE_INVALID: 'Ada feature yang tidak berlaku untuk product ini.',
-  SERVICE_ADD_ON_INVALID: 'Add-on ini tidak berlaku untuk product service.',
-  SERVICE_HOSTED: 'Service ini masih terpasang di sebuah instalasi.',
-  CLIENT_ADD_ON_NOT_FOUND: 'Add-on service tidak ditemukan.',
-  CLIENT_ADD_ON_ALREADY_HELD: 'Service ini sudah punya add-on tersebut.',
-  CLIENT_ADD_ON_INVALID_TRANSITION: 'Status add-on service tidak bisa diubah ke status itu.',
-
-  CONTRACT_NOT_FOUND: 'Contract tidak ditemukan.',
-  CONTRACT_ALREADY_EXISTS: 'Service ini sudah punya contract.',
-  CONTRACT_SERVICE_NOT_OPEN: 'Service contract harus masih terbuka.',
-  CONTRACT_INVALID_TRANSITION: 'Status contract tidak bisa diubah ke status itu.',
-  CONTRACT_CLOSED: 'Contract ini sudah ditutup.',
-  CONTRACT_CANCEL_INVALID: 'Contract ini tidak bisa dibatalkan pada tanggal tersebut.',
-  CONTRACT_TERM_NOT_FOUND: 'Term contract tidak ditemukan.',
-  CONTRACT_TERM_NOT_EDITABLE: 'Term ini sudah dikonfirmasi sehingga tidak bisa diubah.',
-  CONTRACT_TERM_INVALID: 'Isi term contract tidak valid.',
-  CONTRACT_TERM_OVERLAP: 'Periode term bertumpuk dengan term lain di contract ini.',
-  CONTRACT_TERM_INVALID_TRANSITION: 'Status term tidak bisa diubah ke status itu.',
-  CONTRACT_ADJUSTMENT_REASON_REQUIRED: 'Isi alasan penyesuaian harga.',
-  CONTRACT_PRICE_CHANGE_REASON_REQUIRED: 'Isi alasan perubahan harga.',
-  CONTRACT_ONE_OFF_CHARGE_NOT_FOUND: 'Biaya sekali bayar tidak ditemukan.',
-  CONTRACT_ADD_ON_NOT_FOUND: 'Add-on contract tidak ditemukan.',
-  CONTRACT_ADD_ON_ALREADY_EXISTS: 'Contract ini sudah punya add-on tersebut.',
-  CONTRACT_ADD_ON_INVALID: 'Add-on ini tidak bisa ditambahkan ke contract.',
-
-  BILLING_SETTINGS_INVALID: 'Pengaturan penagihan tidak valid.',
-  BILLING_SETTINGS_REQUIRED: 'Lengkapi pengaturan penagihan terlebih dahulu.',
-  INVOICE_NOT_FOUND: 'Invoice tidak ditemukan.',
-  INVOICE_NOT_DRAFT: 'Invoice ini sudah diterbitkan sehingga tidak bisa diubah.',
-  INVOICE_LINE_NOT_FOUND: 'Baris invoice tidak ditemukan.',
-  INVOICE_EMPTY: 'Invoice belum punya baris tagihan.',
-  INVOICE_TOTAL_NEGATIVE: 'Total invoice tidak boleh negatif.',
-  INVOICE_BILLING_CONTACT_MISSING:
-    'Brand atau client belum punya kontak penagihan dengan email. Tambahkan dulu.',
-  INVOICE_NOT_EMPTY: 'Hapus semua baris invoice sebelum menghapus draft.',
-  INVOICE_BRAND_INVALID: 'Brand invoice harus milik client yang sama.',
-  INVOICE_NOT_SENDABLE: 'Invoice ini belum bisa dikirim.',
-  INVOICE_SEND_FAILED: 'Email invoice gagal dikirim. Coba lagi.',
-  INVOICE_SOURCE_EXCLUSION_NOT_FOUND: 'Data pengecualian tagihan tidak ditemukan.',
-  INVOICE_NOT_VOIDABLE: 'Invoice ini tidak bisa dibatalkan (void).',
-  INVOICE_HAS_ALLOCATIONS: 'Lepas dulu alokasi payment dari invoice ini.',
-  INVOICE_HAS_CREDIT_NOTES: 'Invoice ini sudah punya credit note sehingga tidak bisa di-void.',
-  PAYMENT_NOT_FOUND: 'Payment tidak ditemukan.',
-  PAYMENT_NOT_RECORDED: 'Payment ini sudah dibatalkan.',
-  PAYMENT_ALLOCATION_NOT_FOUND: 'Alokasi payment tidak ditemukan.',
-  PAYMENT_ALLOCATION_CLIENT_MISMATCH: 'Invoice harus milik client yang sama dengan payment.',
-  PAYMENT_ALLOCATION_CURRENCY_MISMATCH: 'Mata uang invoice berbeda dengan payment.',
-  PAYMENT_ALLOCATION_INVOICE_NOT_OPEN: 'Invoice ini tidak sedang menunggu payment.',
-  PAYMENT_ALLOCATION_EXCEEDS_BALANCE: 'Nominal alokasi melebihi sisa tagihan invoice.',
-  PAYMENT_ALLOCATION_EXCEEDS_UNALLOCATED: 'Nominal alokasi melebihi sisa payment.',
-  PAYMENT_PROOF_INVALID: 'Bukti bayar harus PDF, JPG, atau PNG dan maksimal 5 MB.',
-  PAYMENT_PROOF_EXISTS: 'Payment ini sudah punya bukti bayar.',
-  PAYMENT_PROOF_NOT_FOUND: 'Payment ini belum punya bukti bayar.',
-  CREDIT_NOTE_NOT_FOUND: 'Credit note tidak ditemukan.',
-  CREDIT_NOTE_INVOICE_NOT_OPEN: 'Credit note hanya bisa dibuat untuk invoice yang belum lunas.',
-  CREDIT_NOTE_EXCEEDS_BALANCE: 'Nominal credit note melebihi sisa tagihan invoice.',
-  CREDIT_NOTE_SEND_FAILED: 'Email credit note gagal dikirim. Coba lagi.',
-  BRAND_NAME_CONFLICT: 'Nama brand sudah dipakai client ini. Gunakan nama lain.',
-  LEGAL_ENTITY_NOT_FOUND: 'Legal entity tidak ditemukan.',
-  LEGAL_ENTITY_ARCHIVED: 'Legal entity ini sudah diarsipkan sehingga tidak bisa diubah. Aktifkan lagi dulu.',
-  LEGAL_ENTITY_INVALID_TRANSITION: 'Status legal entity tidak bisa diubah ke status itu.',
-  LEGAL_ENTITY_IN_USE: 'Legal entity ini masih dipakai brand atau group. Ubah rujukan itu terlebih dahulu.',
+const MESSAGES: Partial<Record<ErrorCode | 'NETWORK_ERROR', Localized>> = {
+  NETWORK_ERROR: { 'id-ID': 'Tidak bisa terhubung ke server. Periksa koneksi internet, lalu coba lagi.', 'en-US': 'Can’t reach the server. Check your internet connection, then try again.' },
+  BAD_REQUEST: { 'id-ID': 'Permintaan tidak bisa diproses. Periksa isian, lalu coba lagi.', 'en-US': 'The request can’t be processed. Check the form, then try again.' },
+  VALIDATION_ERROR: { 'id-ID': 'Ada isian yang belum benar. Periksa kolom yang ditandai.', 'en-US': 'Some fields need fixing. Check the marked fields.' },
+  UNAUTHORIZED: { 'id-ID': 'Sesi Anda sudah berakhir. Masuk lagi untuk melanjutkan.', 'en-US': 'Your session has ended. Sign in again to continue.' },
+  FORBIDDEN: { 'id-ID': 'Anda tidak punya izin untuk tindakan ini.', 'en-US': 'You don’t have permission to do this.' },
+  NOT_FOUND: { 'id-ID': 'Data tidak ditemukan. Muat ulang halaman, mungkin data ini sudah dihapus.', 'en-US': 'The data wasn’t found. Reload the page. It may have been deleted.' },
+  RESOURCE_NOT_FOUND: { 'id-ID': 'Data tidak ditemukan. Muat ulang halaman, mungkin data ini sudah dihapus.', 'en-US': 'The data wasn’t found. Reload the page. It may have been deleted.' },
+  CONFLICT: { 'id-ID': 'Data baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The data just changed. Reload the page, then try again.' },
+  RESOURCE_CONFLICT: { 'id-ID': 'Data baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The data just changed. Reload the page, then try again.' },
+  RELATION_CONFLICT: { 'id-ID': 'Data ini masih dipakai data lain, jadi belum bisa diubah atau dihapus.', 'en-US': 'This data is still used elsewhere, so it can’t be changed or deleted yet.' },
+  RELATION_CONSTRAINT_VIOLATION: { 'id-ID': 'Data ini masih dipakai data lain, jadi belum bisa diubah atau dihapus.', 'en-US': 'This data is still used elsewhere, so it can’t be changed or deleted yet.' },
+  BUSINESS_RULE_VIOLATION: { 'id-ID': 'Tindakan ini tidak diizinkan untuk data ini.', 'en-US': 'This action isn’t allowed for this data.' },
+  METHOD_NOT_ALLOWED: { 'id-ID': 'Tindakan ini tidak tersedia. Muat ulang halaman.', 'en-US': 'This action isn’t available. Reload the page.' },
+  PAYLOAD_TOO_LARGE: { 'id-ID': 'Data yang dikirim terlalu besar.', 'en-US': 'The data you sent is too large.' },
+  RATE_LIMITED: { 'id-ID': 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.', 'en-US': 'Too many attempts. Wait a moment, then try again.' },
+  TRANSACTION_RETRY_EXHAUSTED: { 'id-ID': 'Server sedang sibuk. Coba lagi dalam beberapa detik.', 'en-US': 'The server is busy. Try again in a few seconds.' },
+  DATABASE_CONNECTION_TIMEOUT: { 'id-ID': 'Server sedang sibuk. Coba lagi dalam beberapa detik.', 'en-US': 'The server is busy. Try again in a few seconds.' },
+  INTERNAL_SERVER_ERROR: { 'id-ID': 'Terjadi kesalahan di server. Coba lagi, atau hubungi tim teknis.', 'en-US': 'Something went wrong on the server. Try again, or contact the tech team.' },
+  DATABASE_ERROR: { 'id-ID': 'Terjadi kesalahan di server. Coba lagi, atau hubungi tim teknis.', 'en-US': 'Something went wrong on the server. Try again, or contact the tech team.' },
+  BAD_GATEWAY: { 'id-ID': 'Server sedang tidak bisa dihubungi. Coba lagi dalam beberapa menit.', 'en-US': 'The server can’t be reached right now. Try again in a few minutes.' },
+  SERVICE_UNAVAILABLE: { 'id-ID': 'Server sedang tidak bisa dihubungi. Coba lagi dalam beberapa menit.', 'en-US': 'The server can’t be reached right now. Try again in a few minutes.' },
+  GATEWAY_TIMEOUT: { 'id-ID': 'Server terlalu lama menjawab. Coba lagi.', 'en-US': 'The server took too long to answer. Try again.' },
+  DATABASE_VALUE_TOO_LONG: { 'id-ID': 'Ada isian yang terlalu panjang. Persingkat, lalu simpan lagi.', 'en-US': 'A field is too long. Shorten it, then save again.' },
+  DATABASE_NULL_CONSTRAINT: { 'id-ID': 'Ada data wajib yang kosong atau tidak sesuai. Periksa isian, lalu coba lagi.', 'en-US': 'Required data is missing or invalid. Check the form, then try again.' },
+  DATABASE_REQUIRED_VALUE_MISSING: { 'id-ID': 'Ada data wajib yang kosong atau tidak sesuai. Periksa isian, lalu coba lagi.', 'en-US': 'Required data is missing or invalid. Check the form, then try again.' },
+  DATABASE_REQUIRED_ARGUMENT_MISSING: { 'id-ID': 'Ada data wajib yang kosong atau tidak sesuai. Periksa isian, lalu coba lagi.', 'en-US': 'Required data is missing or invalid. Check the form, then try again.' },
+  DATABASE_VALIDATION_ERROR: { 'id-ID': 'Ada data wajib yang kosong atau tidak sesuai. Periksa isian, lalu coba lagi.', 'en-US': 'Required data is missing or invalid. Check the form, then try again.' },
+  AUTH_CSRF_INVALID: { 'id-ID': 'Sesi keamanan halaman ini sudah kedaluwarsa. Muat ulang halaman, lalu coba lagi.', 'en-US': 'This page’s security session has expired. Reload the page, then try again.' },
+  CURRENT_PASSWORD_INVALID: { 'id-ID': 'Kata sandi saat ini salah.', 'en-US': 'The current password is wrong.' },
+  USER_NOT_FOUND: { 'id-ID': 'Pengguna tidak ditemukan. Muat ulang halaman.', 'en-US': 'The user wasn’t found. Reload the page.' },
+  USER_INVALID_TRANSITION: { 'id-ID': 'Status pengguna baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The user’s status just changed. Reload the page, then try again.' },
+  USER_SELF_DEACTIVATION: { 'id-ID': 'Anda tidak bisa menonaktifkan akun Anda sendiri.', 'en-US': 'You can’t deactivate your own account.' },
+  USER_STATUS_FORBIDDEN: { 'id-ID': 'Anda tidak bisa mengubah status pengguna ini.', 'en-US': 'You can’t change this user’s status.' },
+  USER_IDENTITY_CONFLICT: { 'id-ID': 'Email atau username ini sudah dipakai pengguna lain.', 'en-US': 'This email or username is already used by another user.' },
+  ROLE_NOT_FOUND: { 'id-ID': 'Role tidak ditemukan. Muat ulang halaman.', 'en-US': 'The role wasn’t found. Reload the page.' },
+  ROLE_NOT_ASSIGNABLE: { 'id-ID': 'Role ini sudah tidak aktif, jadi tidak bisa diberikan.', 'en-US': 'This role is no longer active, so it can’t be given.' },
+  ROLE_SLUG_CONFLICT: { 'id-ID': 'Kode role ini sudah dipakai. Pakai kode lain, misalnya FINANCE_2.', 'en-US': 'This role code is already used. Use another, for example FINANCE_2.' },
+  ROLE_SYSTEM_IMMUTABLE: { 'id-ID': 'Bagian ini tidak bisa diubah pada role sistem.', 'en-US': 'This part of a system role can’t be changed.' },
+  ROLE_INACTIVE: { 'id-ID': 'Role ini tidak aktif. Aktifkan lagi dulu.', 'en-US': 'This role is inactive. Reactivate it first.' },
+  ROLE_ASSIGNMENT_FORBIDDEN: { 'id-ID': 'Hanya Super Admin yang bisa memberikan atau mengubah role ini.', 'en-US': 'Only a Super Admin can give or change this role.' },
+  LAST_SUPER_ADMIN: { 'id-ID': 'Harus ada minimal satu Super Admin aktif. Jadikan pengguna lain Super Admin dulu.', 'en-US': 'At least one active Super Admin is needed. Make another user Super Admin first.' },
+  PERMISSION_NOT_FOUND: { 'id-ID': 'Izin ini tidak dikenal. Muat ulang halaman.', 'en-US': 'This permission isn’t known. Reload the page.' },
+  PERMISSION_NOT_GRANTABLE: { 'id-ID': 'Ada izin yang tidak bisa Anda berikan karena Anda sendiri tidak memilikinya.', 'en-US': 'Some permissions can’t be given because you don’t have them yourself.' },
+  INVITATION_NOT_FOUND: { 'id-ID': 'Undangan tidak ditemukan.', 'en-US': 'The invitation wasn’t found.' },
+  INVITATION_ACCESS_FORBIDDEN: { 'id-ID': 'Anda hanya bisa mengelola undangan yang Anda kirim.', 'en-US': 'You can only manage invitations you sent.' },
+  INVITATION_INVALID: { 'id-ID': 'Tautan undangan tidak berlaku atau sudah kedaluwarsa. Minta undangan baru ke admin.', 'en-US': 'The invitation link isn’t valid or has expired. Ask your admin for a new invitation.' },
+  INVITATION_ALREADY_ACCEPTED: { 'id-ID': 'Undangan ini sudah diterima.', 'en-US': 'This invitation was already accepted.' },
+  INVITATION_ALREADY_REVOKED: { 'id-ID': 'Undangan ini sudah dicabut.', 'en-US': 'This invitation was already revoked.' },
+  INVITATION_EMAIL_REGISTERED: { 'id-ID': 'Email ini sudah terdaftar sebagai pengguna.', 'en-US': 'This email already belongs to a user.' },
+  INVITATION_EMAIL_PENDING: { 'id-ID': 'Email ini masih punya undangan yang menunggu. Kirim ulang undangan itu dari daftar Undangan.', 'en-US': 'This email still has a pending invitation. Resend it from the Invitations list.' },
+  INVITATION_DELIVERY_FAILED: { 'id-ID': 'Email undangan belum terkirim. Coba lagi dalam beberapa menit.', 'en-US': 'The invitation email wasn’t sent. Try again in a few minutes.' },
+  CLIENT_NOT_FOUND: { 'id-ID': 'Klien tidak ditemukan. Muat ulang halaman.', 'en-US': 'The client wasn’t found. Reload the page.' },
+  CLIENT_ARCHIVED: { 'id-ID': 'Klien ini sudah diarsipkan, jadi datanya tidak bisa diubah.', 'en-US': 'This client is archived, so its data can’t be changed.' },
+  CLIENT_INVALID_TRANSITION: { 'id-ID': 'Status klien baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The client’s status just changed. Reload the page, then try again.' },
+  CLIENT_LAST_BUSINESS: { 'id-ID': 'Ini satu-satunya bisnis klien ini. Setiap klien perlu minimal satu bisnis.', 'en-US': 'This is the client’s only business. Every client needs at least one business.' },
+  BUSINESS_NOT_FOUND: { 'id-ID': 'Bisnis tidak ditemukan. Muat ulang halaman.', 'en-US': 'The business wasn’t found. Reload the page.' },
+  BUSINESS_ALIAS_CONFLICT: { 'id-ID': 'Alias bisnis ini sudah dipakai. Pakai alias lain, misalnya NOVA2.', 'en-US': 'This business alias is already used. Use another, for example NOVA2.' },
+  BUSINESS_NOT_EMPTY: { 'id-ID': 'Bisnis ini masih punya brand, kontak, atau badan hukum.', 'en-US': 'This business still has brands, contacts, or a legal entity.' },
+  LEGAL_ENTITY_NOT_FOUND: { 'id-ID': 'Badan hukum tidak ditemukan. Muat ulang halaman.', 'en-US': 'The legal entity wasn’t found. Reload the page.' },
+  LEGAL_ENTITY_ARCHIVED: { 'id-ID': 'Badan hukum ini sudah diarsipkan. Untuk mengubah datanya, aktifkan lagi dulu.', 'en-US': 'This legal entity is archived. To change its data, reactivate it first.' },
+  LEGAL_ENTITY_INVALID_TRANSITION: { 'id-ID': 'Status badan hukum baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The legal entity’s status just changed. Reload the page, then try again.' },
+  LEGAL_ENTITY_IN_USE: { 'id-ID': 'Bisnis ini sudah punya badan hukum. Satu bisnis hanya bisa punya satu badan hukum.', 'en-US': 'This business already has a legal entity. A business can have only one.' },
+  BRAND_NOT_FOUND: { 'id-ID': 'Brand tidak ditemukan. Muat ulang halaman.', 'en-US': 'The brand wasn’t found. Reload the page.' },
+  BRAND_INVALID_TRANSITION: { 'id-ID': 'Status brand baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The brand’s status just changed. Reload the page, then try again.' },
+  BRAND_NAME_CONFLICT: { 'id-ID': 'Nama brand ini sudah dipakai di klien ini. Pakai nama lain.', 'en-US': 'This brand name is already used for this client. Use another name.' },
+  BRAND_CONTACTS_NARROWED: { 'id-ID': 'Brand ini masih punya kontak khusus. Ubah atau hapus kontak itu dulu di halaman bisnis.', 'en-US': 'This brand still has its own contacts. Change or delete them first on the business page.' },
+  CLIENT_CONTACT_NOT_FOUND: { 'id-ID': 'Kontak tidak ditemukan. Muat ulang halaman.', 'en-US': 'The contact wasn’t found. Reload the page.' },
+  CLIENT_CONTACT_BRAND_MISMATCH: { 'id-ID': 'Brand yang dipilih sekarang ada di bisnis lain. Muat ulang halaman, lalu pilih lagi Brand yang diurus.', 'en-US': 'The chosen brand is now in another business. Reload the page, then choose Brand handled again.' },
+  CLIENT_CONTACT_EMAIL_REQUIRED: { 'id-ID': 'Penerima tagihan perlu email. Isi email kontak ini dulu.', 'en-US': 'An invoice recipient needs an email. Add this contact’s email first.' },
+  CLIENT_PRIMARY_CONTACT_PROTECTED: { 'id-ID': 'Kontak utama tidak bisa diturunkan atau dihapus. Jadikan kontak lain sebagai kontak utama dulu.', 'en-US': 'The primary contact can’t be demoted or deleted. Make another contact primary first.' },
+  BUSINESS_TYPE_NOT_FOUND: { 'id-ID': 'Jenis usaha tidak ditemukan. Muat ulang halaman.', 'en-US': 'The business type wasn’t found. Reload the page.' },
+  BUSINESS_TYPE_CODE_CONFLICT: { 'id-ID': 'Kode jenis usaha ini sudah dipakai. Pakai kode lain, misalnya SALON_2.', 'en-US': 'This business type code is already used. Use another, for example SALON_2.' },
+  BUSINESS_TYPE_INVALID_TRANSITION: { 'id-ID': 'Status jenis usaha baru saja berubah. Muat ulang halaman, lalu coba lagi.', 'en-US': 'The business type’s status just changed. Reload the page, then try again.' },
+  BUSINESS_TYPE_IN_USE: { 'id-ID': 'Jenis usaha ini masih dipakai brand. Ganti dulu jenis usaha brand yang memakainya.', 'en-US': 'This business type is still used by brands. First change the business type of those brands.' },
 };
 
-const STATUS_MESSAGES: Record<number, string> = {
-  400: MESSAGES.BAD_REQUEST!,
-  401: MESSAGES.UNAUTHORIZED!,
-  403: MESSAGES.FORBIDDEN!,
-  404: MESSAGES.NOT_FOUND!,
-  409: MESSAGES.CONFLICT!,
-  413: 'File terlalu besar.',
-  422: MESSAGES.BUSINESS_RULE_VIOLATION!,
-  429: MESSAGES.RATE_LIMITED!,
-  502: MESSAGES.BAD_GATEWAY!,
-  503: MESSAGES.SERVICE_UNAVAILABLE!,
-  504: MESSAGES.GATEWAY_TIMEOUT!,
+const STATUS_CODES: Record<number, ErrorCode> = {
+  400: 'BAD_REQUEST',
+  401: 'UNAUTHORIZED',
+  403: 'FORBIDDEN',
+  404: 'NOT_FOUND',
+  409: 'CONFLICT',
+  413: 'PAYLOAD_TOO_LARGE',
+  422: 'BUSINESS_RULE_VIOLATION',
+  429: 'RATE_LIMITED',
+  502: 'BAD_GATEWAY',
+  503: 'SERVICE_UNAVAILABLE',
+  504: 'GATEWAY_TIMEOUT',
 };
 
-const DEFAULT_MESSAGE = 'Terjadi kesalahan. Coba lagi.';
+const DEFAULT_MESSAGE: Localized = { 'id-ID': 'Terjadi kesalahan. Coba lagi.', 'en-US': 'Something went wrong. Try again.' };
 
-/** Validation reasons that have a clearer Indonesian wording than CORE's English message. */
-const REASON_MESSAGES: Record<string, string> = {
-  whole_rupiah: 'Nominal rupiah harus bilangan bulat.',
-  DUPLICATE_VALUE: 'Nilai ini sudah dipakai.',
-  required: 'Wajib diisi.',
+/** Field reasons with their own wording (14-copy.md, table C4). */
+const REASON_MESSAGES: Record<string, Localized> = {
+  required: { 'id-ID': 'Wajib diisi.', 'en-US': 'Required.' },
+  DUPLICATE_VALUE: { 'id-ID': 'Nilai ini sudah dipakai.', 'en-US': 'This value is already used.' },
 };
 
-export function friendlyErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code && MESSAGES[error.code]) return MESSAGES[error.code]!;
-    return STATUS_MESSAGES[error.status] ?? (error.status >= 500 ? MESSAGES.INTERNAL_SERVER_ERROR! : DEFAULT_MESSAGE);
-  }
-  return DEFAULT_MESSAGE;
+/** Any other reason: CORE's text is English, so Indonesian gets a generic line. */
+const OTHER_REASON_ID = 'Isian ini belum benar.';
+
+export function friendlyErrorMessage(error: unknown, locale: DisplayLocale = getDisplayLocale()): string {
+  if (!(error instanceof ApiError)) return DEFAULT_MESSAGE[locale];
+  const byCode = error.code ? MESSAGES[error.code] : undefined;
+  if (byCode) return byCode[locale];
+  const statusCode = STATUS_CODES[error.status] ?? (error.status >= 500 ? 'INTERNAL_SERVER_ERROR' : undefined);
+  return statusCode ? MESSAGES[statusCode]![locale] : DEFAULT_MESSAGE[locale];
 }
 
-export function friendlyDetailMessage(detail: ApiErrorDetail): string {
-  return REASON_MESSAGES[detail.reason] ?? detail.message;
+export function friendlyDetailMessage(detail: ApiErrorDetail, locale: DisplayLocale = getDisplayLocale()): string {
+  const known = REASON_MESSAGES[detail.reason];
+  if (known) return known[locale];
+  return locale === 'en-US' ? detail.message : OTHER_REASON_ID;
 }
 
 /** Field-level messages keyed by CORE's snake_case field name. */
-export function fieldErrors(error: unknown): Record<string, string> {
+export function fieldErrors(error: unknown, locale: DisplayLocale = getDisplayLocale()): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   const result: Record<string, string> = {};
   for (const detail of error.details) {
-    if (detail.field && !result[detail.field]) result[detail.field] = friendlyDetailMessage(detail);
+    if (detail.field && !result[detail.field]) result[detail.field] = friendlyDetailMessage(detail, locale);
   }
   return result;
 }

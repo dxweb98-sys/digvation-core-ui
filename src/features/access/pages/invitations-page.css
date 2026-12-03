@@ -1,6 +1,8 @@
 /* Invitations list: docs/design/05-invitations.html, section A. Shares the users list styles. */
 .inv-own-only {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 6px;
   font-size: 13px;
   color: var(--color-text-muted);

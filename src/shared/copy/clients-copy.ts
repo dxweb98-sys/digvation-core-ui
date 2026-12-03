@@ -191,7 +191,7 @@ const en: ClientsCopy = {
   all: 'All',
   status: { DRAFT: 'Draft', ACTIVE: 'Active', SUSPENDED: 'Suspended', ARCHIVED: 'Archived' },
   recordStatus: { ACTIVE: 'Active', ARCHIVED: 'Archived' },
-  total: (n) => `${n} clients`,
+  total: (n) => (n === 1 ? '1 client' : `${n} clients`),
   activeFilter: (filter, value) => ` · ${filter}: ${value}`,
   columns: {
     client: 'Client',

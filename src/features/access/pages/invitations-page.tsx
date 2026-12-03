@@ -1,5 +1,5 @@
 import { DBadge, DConfirmDialog, DDataTable, DSelectFilter, useToast, type TableColumn } from '@digvation/ui';
-import { AlertCircle, Mail, MoreHorizontal, RefreshCw, Search, Shield, Users, XCircle } from 'lucide-react';
+import { AlertCircle, Info, Mail, MoreHorizontal, RefreshCw, Search, Shield, Users, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isApiError } from '../../../shared/api/api-error';
@@ -247,7 +247,10 @@ export function InvitationsPage() {
           ) : (
             <>
               {copy.description}
-              <span className="inv-own-only">{copy.ownOnly}</span>
+              <span className="inv-own-only">
+                <Info size={14} aria-hidden="true" />
+                {copy.ownOnly}
+              </span>
             </>
           )
         }

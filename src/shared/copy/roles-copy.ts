@@ -122,7 +122,7 @@ const en: RolesCopy = {
   title: 'Roles',
   description: 'A role is a set of permissions. Users get the combined permissions of all their roles.',
   create: 'Create role',
-  count: (n) => `${n} roles`,
+  count: (n) => (n === 1 ? '1 role' : `${n} roles`),
   statusLabel: 'Status',
   withCount: (label, n) => `${label} (${n})`,
   activeFilter: (filter, value) => ` · ${filter}: ${value}`,
@@ -171,13 +171,13 @@ const en: RolesCopy = {
   clear: 'Clear',
 
   editorTitle: (name) => `Permissions of ${name}`,
-  usedBy: (n) => `${n} users`,
+  usedBy: (n) => (n === 1 ? '1 user' : `${n} users`),
   notUsed: 'Not used by any user',
   systemNotice: ['System role', 'Permission changes apply to every user with this role.'],
-  chosenCount: (n, m) => `${n} of ${m} permissions chosen`,
+  chosenCount: (n, m) => `${n} of ${m} ${m === 1 ? 'permission' : 'permissions'} chosen`,
   appliesNext: (n) =>
     n > 0
-      ? `Changes apply right away for ${n} users. They don’t need to sign in again.`
+      ? `Changes apply right away for ${n === 1 ? '1 user' : `${n} users`}. They don’t need to sign in again.`
       : 'Changes apply to users who get this role later.',
   savePermissions: 'Save permissions',
   permissionsSaved: (name) => `Permissions of ${name} updated.`,
@@ -213,7 +213,7 @@ const en: RolesCopy = {
   deactivateTitle: (name) => `Deactivate role ${name}?`,
   deactivateMessage: (n) =>
     n > 0
-      ? `${n} users have this role. They stop receiving its permissions right away. The role is kept for history and can be reactivated.`
+      ? `${n === 1 ? '1 user has' : `${n} users have`} this role. They stop receiving its permissions right away. The role is kept for history and can be reactivated.`
       : 'No user has this role, so no access changes.',
   reactivateTitle: (name) => `Reactivate role ${name}?`,
   reactivateMessage: 'Users with this role get its permissions back right away.',

@@ -131,8 +131,8 @@ const en: AuditCopy = {
   title: 'Access audit',
   lead: 'A trail of access changes: roles, permissions, users, and invitations. Newest first. Entries can’t be changed or deleted.',
   columns: { time: 'Time', event: 'Event', actor: 'Actor', target: 'Target', details: 'Details' },
-  count: (n) => `${n} entries`,
-  showing: (n) => `Showing ${n} entries`,
+  count: (n) => (n === 1 ? '1 entry' : `${n} entries`),
+  showing: (n) => (n === 1 ? 'Showing 1 entry' : `Showing ${n} entries`),
   open: (event) => `Open details: ${event}`,
   filters: { event: 'Event', target: 'Target', time: 'Time', actor: 'Actor' },
   allEvents: 'All events',
@@ -146,15 +146,16 @@ const en: AuditCopy = {
   systemHint: 'Recorded automatically by CORE, not by a user.',
   short: (head) => `${head}…`,
   noRole: 'No role',
-  permissionCount: (n) => `${n} permissions`,
+  permissionCount: (n) => (n === 1 ? '1 permission' : `${n} permissions`),
   permissionDiff: (added, removed) =>
-    [added ? `+${added} permissions` : '', removed ? `−${removed} permissions` : ''].filter(Boolean).join(', ') ||
+    [added ? `+${added} ${added === 1 ? 'permission' : 'permissions'}` : '', removed ? `−${removed} ${removed === 1 ? 'permission' : 'permissions'}` : ''].filter(Boolean).join(', ') ||
     'No permission change',
   noPreviousPermissions: 'Earlier permissions were not recorded (entries before v1.28).',
   validUntilSummary: (at) => `Valid until ${at}`,
   deliveryFailed: 'The invitation email was not delivered',
   bootstrap: 'Initial setup',
-  syncSummary: (permissions, roles) => `${permissions} new permissions, ${roles} new roles`,
+  syncSummary: (permissions, roles) =>
+    `${permissions} new ${permissions === 1 ? 'permission' : 'permissions'}, ${roles} new ${roles === 1 ? 'role' : 'roles'}`,
   rows: {
     actor: 'Actor',
     target: 'Target',

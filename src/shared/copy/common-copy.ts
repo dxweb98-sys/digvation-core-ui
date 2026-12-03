@@ -38,7 +38,7 @@ export const COMMON_COPY: Record<
     optionalTag: '(optional)',
     optional: (label) => `${label} (optional)`,
     filterToggle: 'Show filters',
-    maxLength: (n) => `Up to ${n} characters.`,
+    maxLength: (n) => (n === 1 ? 'Up to 1 character.' : `Up to ${n} characters.`),
     loadBody: 'Check the internet connection, then click Try again.',
   },
 };
