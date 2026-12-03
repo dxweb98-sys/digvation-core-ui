@@ -18,7 +18,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state as LoginLocationState | null) ?? {};
-  const from = state.from ?? '/';
+  // Home decides where to go: `from` when the account may open it, else its first page (docs/design/15-copy.md C).
+  const from = state.from;
   const copy = useSignInCopy();
   const { status, login } = useAuth();
   const [identifier, setIdentifier] = useState(state.passwordUpdatedFor ?? '');
@@ -31,7 +32,7 @@ export function LoginPage() {
   const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (status === 'authenticated') navigate(from, { replace: true });
+    if (status === 'authenticated') navigate('/', { replace: true, state: from ? { from } : null });
   }, [from, navigate, status]);
 
   // "Kata sandi diperbarui" shows once: the first render has taken the alert and
@@ -55,7 +56,7 @@ export function LoginPage() {
     setAlert(null);
     try {
       await login({ identifier: identifier.trim(), password, rememberMe });
-      navigate(from, { replace: true });
+      navigate('/', { replace: true, state: from ? { from } : null });
     } catch (cause) {
       setAlert({ key: authAlertKey(cause, { 401: 'invalidLogin', 429: 'tooMany' }), tone: 'bad' });
       setPassword('');

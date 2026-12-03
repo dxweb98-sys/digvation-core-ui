@@ -1,7 +1,7 @@
 import { COMMON_COPY } from './common-copy';
 import { useDisplayLocale, type DisplayLocale } from '../format/locale';
 
-/** The 15 events CORE records (core-v2 audit.record and the two CLI writers), in the filter's order. */
+/** The 16 events CORE records (core-v2 audit.record and the two CLI writers), in the filter's order. */
 export const AUDIT_EVENTS = [
   'USER_ROLES_UPDATED',
   'ROLE_PERMISSIONS_UPDATED',
@@ -17,6 +17,7 @@ export const AUDIT_EVENTS = [
   'INVITATION_REVOKED',
   'INVITATION_REVOKED_DELIVERY_FAILURE',
   'SUPER_ADMIN_ASSIGNED',
+  'SUPER_ADMIN_SEEDED',
   'AUTHORIZATION_CATALOG_SYNCED',
 ] as const;
 
@@ -42,6 +43,7 @@ export const AUDIT_EVENT_LABELS: Record<DisplayLocale, Record<AuditEvent, string
     INVITATION_REVOKED: 'Undangan dicabut',
     INVITATION_REVOKED_DELIVERY_FAILURE: 'Undangan batal: email gagal terkirim',
     SUPER_ADMIN_ASSIGNED: 'Super Admin diberikan',
+    SUPER_ADMIN_SEEDED: 'Super Admin awal dibuat',
     AUTHORIZATION_CATALOG_SYNCED: 'Katalog izin disinkronkan',
   },
   'en-US': {
@@ -59,6 +61,7 @@ export const AUDIT_EVENT_LABELS: Record<DisplayLocale, Record<AuditEvent, string
     INVITATION_REVOKED: 'Invitation revoked',
     INVITATION_REVOKED_DELIVERY_FAILURE: 'Invitation cancelled: email not delivered',
     SUPER_ADMIN_ASSIGNED: 'Super Admin granted',
+    SUPER_ADMIN_SEEDED: 'Initial Super Admin created',
     AUTHORIZATION_CATALOG_SYNCED: 'Permission catalog synced',
   },
 };

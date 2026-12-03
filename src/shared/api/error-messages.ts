@@ -47,7 +47,7 @@ const MESSAGES: Partial<Record<ErrorCode | 'NETWORK_ERROR', Localized>> = {
   USER_IDENTITY_CONFLICT: { 'id-ID': 'Email atau username ini sudah dipakai pengguna lain.', 'en-US': 'This email or username is already used by another user.' },
   ROLE_NOT_FOUND: { 'id-ID': 'Role tidak ditemukan. Muat ulang halaman.', 'en-US': 'The role wasn’t found. Reload the page.' },
   ROLE_NOT_ASSIGNABLE: { 'id-ID': 'Role ini sudah tidak aktif, jadi tidak bisa diberikan.', 'en-US': 'This role is no longer active, so it can’t be given.' },
-  ROLE_SLUG_CONFLICT: { 'id-ID': 'Kode role ini sudah dipakai. Pakai kode lain, misalnya FINANCE_2.', 'en-US': 'This role code is already used. Use another, for example FINANCE_2.' },
+  ROLE_SLUG_CONFLICT: { 'id-ID': 'Slug ini sudah dipakai role lain. Pakai slug lain, misalnya FINANCE_2.', 'en-US': 'Another role already uses this slug. Use another, for example FINANCE_2.' },
   ROLE_SYSTEM_IMMUTABLE: { 'id-ID': 'Bagian ini tidak bisa diubah pada role sistem.', 'en-US': 'This part of a system role can’t be changed.' },
   ROLE_INACTIVE: { 'id-ID': 'Role ini tidak aktif. Aktifkan lagi dulu.', 'en-US': 'This role is inactive. Reactivate it first.' },
   ROLE_ASSIGNMENT_FORBIDDEN: { 'id-ID': 'Hanya Super Admin yang bisa memberikan atau mengubah role ini.', 'en-US': 'Only a Super Admin can give or change this role.' },

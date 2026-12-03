@@ -8,7 +8,7 @@ import { AppAction } from '../../../shared/ui/app-action';
 import { AppInput, AppTextarea } from '../../../shared/ui/form-fields';
 import { accessApi, type Role } from '../access-api';
 import { accessKeys, usePermissionCatalog, useRolePermissions } from '../access-queries';
-import { slugFromName } from '../role-rules';
+import { isSlugFormatValid, slugFromName } from '../role-rules';
 import { useRolesCopy } from '../../../shared/copy/roles-copy';
 import type { Actor } from '../user-rules';
 import { PermissionGroups } from './permission-groups';
@@ -173,6 +173,7 @@ export function CreateRoleDialog({
   const [permissions, setPermissions] = useState<string[]>([]);
   const [attempted, setAttempted] = useState(false);
   const [slugTaken, setSlugTaken] = useState(false);
+  const [slugRefused, setSlugRefused] = useState(false);
   const [alert, setAlert] = useState<Alert>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const slugRef = useRef<HTMLInputElement>(null);
@@ -186,11 +187,18 @@ export function CreateRoleDialog({
     setPermissions([]);
     setAttempted(false);
     setSlugTaken(false);
+    setSlugRefused(false);
     setAlert(null);
   }, [open]);
 
   const nameError = attempted && !name.trim() ? copy.nameEmpty : undefined;
-  const slugError = slugTaken ? copy.slugTaken : attempted && !slug.trim() ? copy.slugEmpty : undefined;
+  const slugError = slugTaken
+    ? copy.slugTaken
+    : attempted && !slug.trim()
+      ? copy.slugEmpty
+      : slugRefused || (attempted && !isSlugFormatValid(slug))
+        ? copy.slugFormat
+        : undefined;
 
   const create = useApiMutation(accessApi.createRole, {
     success: (_, input) => copy.created(input.name),
@@ -202,23 +210,29 @@ export function CreateRoleDialog({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (create.isPending) return;
-    if (!name.trim() || !slug.trim()) {
+    if (!name.trim() || !isSlugFormatValid(slug)) {
       setAttempted(true);
       requestAnimationFrame(() => (name.trim() ? slugRef : nameRef).current?.focus());
       return;
     }
     setAlert(null);
     setSlugTaken(false);
+    setSlugRefused(false);
     try {
       await create.mutateAsync({
         name: name.trim(),
-        slug: slug.trim(),
+        slug: slug.trim().toUpperCase(),
         ...(description.trim() ? { description: description.trim() } : {}),
         ...(permissions.length ? { permission_slugs: permissions } : {}),
       });
     } catch (cause) {
       if (isApiError(cause, 'ROLE_SLUG_CONFLICT')) {
         setSlugTaken(true);
+        requestAnimationFrame(() => slugRef.current?.focus());
+        return;
+      }
+      if (isApiError(cause, 'VALIDATION_ERROR') && cause.details.some((detail) => detail.field === 'slug')) {
+        setSlugRefused(true);
         requestAnimationFrame(() => slugRef.current?.focus());
         return;
       }
@@ -267,6 +281,7 @@ export function CreateRoleDialog({
               setSlug(value.toUpperCase());
               setSlugEdited(true);
               setSlugTaken(false);
+              setSlugRefused(false);
             }}
           />
         </div>

@@ -85,14 +85,27 @@ export function firstVisibleRoute(groups: readonly NavigationGroup[]) {
   return groups.flatMap((group) => group.items).find((item) => item.to !== '/')?.to;
 }
 
+/** The menu entry a path belongs to: the longest entry path it equals or sits under, home left out. */
+function entryFor(pathname: string) {
+  return NAVIGATION_GROUPS.flatMap((group) => group.items)
+    .filter((entry) => entry.to !== '/' && (pathname === entry.to || pathname.startsWith(`${entry.to}/`)))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+}
+
+/**
+ * Whether the operator may open a path (with or without its query), by the menu's rule: the permissions of
+ * its menu entry. A path outside the menu (home, not found) needs none.
+ */
+export function canOpenPath(path: string, canAny: (permissions: readonly Permission[]) => boolean) {
+  const entry = entryFor(path.split(/[?#]/)[0]);
+  return !entry || canAny(entry.permissions);
+}
+
 /** The breadcrumb for a path: menu group, then the item. */
 export function trailFor(pathname: string, copy: ShellCopy) {
   const label = (path: string, fallback: string) => copy.items[path] ?? fallback;
-  for (const group of NAVIGATION_GROUPS) {
-    const item = group.items
-      .filter((entry) => entry.to !== '/' && (pathname === entry.to || pathname.startsWith(`${entry.to}/`)))
-      .sort((a, b) => b.to.length - a.to.length)[0];
-    if (item) return [{ label: copy.groups[group.label] ?? group.label }, { label: label(item.to, item.label) }];
-  }
+  const item = entryFor(pathname);
+  const group = item && NAVIGATION_GROUPS.find((entry) => entry.items.includes(item));
+  if (item && group) return [{ label: copy.groups[group.label] ?? group.label }, { label: label(item.to, item.label) }];
   return [{ label: copy.productContext }];
 }

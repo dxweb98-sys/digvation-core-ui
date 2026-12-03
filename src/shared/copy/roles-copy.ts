@@ -85,7 +85,7 @@ const id = {
   name: 'Nama role',
   namePlaceholder: 'Contoh: Operasional klien',
   slug: 'Slug',
-  slugHint: 'Huruf besar dan garis bawah. Tidak bisa diubah setelah role dibuat.',
+  slugHint: 'Huruf besar, angka, dan garis bawah, diawali huruf. Tidak bisa diubah setelah role dibuat.',
   descriptionField: COMMON_COPY['id-ID'].optional('Deskripsi'),
   descriptionPlaceholder: 'Untuk apa role ini dipakai',
   initialPermissions: COMMON_COPY['id-ID'].optional('Izin awal'),
@@ -96,6 +96,7 @@ const id = {
   nameEmpty: 'Isi nama role.',
   slugEmpty: 'Isi slug.',
   slugTaken: 'Slug ini sudah dipakai role lain.',
+  slugFormat: 'Slug harus diawali huruf dan paling sedikit 2 karakter, misalnya FINANCE_2.', // rp.errSlugFormat
   created: (name: string) => `Role ${name} dibuat.`,
 
   editTitle: 'Ubah nama dan deskripsi',
@@ -192,7 +193,7 @@ const en: RolesCopy = {
   name: 'Role name',
   namePlaceholder: 'For example: Client operations',
   slug: 'Slug',
-  slugHint: 'Capital letters and underscores. Can’t be changed after the role is created.',
+  slugHint: 'Capital letters, digits, and underscores, starting with a letter. Can’t be changed after the role is created.',
   descriptionField: COMMON_COPY['en-US'].optional('Description'),
   descriptionPlaceholder: 'What this role is for',
   initialPermissions: COMMON_COPY['en-US'].optional('Initial permissions'),
@@ -203,6 +204,7 @@ const en: RolesCopy = {
   nameEmpty: 'Enter a role name.',
   slugEmpty: 'Enter a slug.',
   slugTaken: 'Another role already uses this slug.',
+  slugFormat: 'A slug starts with a letter and has at least 2 characters, for example FINANCE_2.',
   created: (name) => `Role ${name} created.`,
 
   editTitle: 'Edit name and description',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PermissionItem, Role } from './access-api';
-import { canGrant, customRoleLock, groupOf, groupPermissions, permissionsLock, slugFromName } from './role-rules';
+import { canGrant, customRoleLock, groupOf, groupPermissions, isSlugFormatValid, permissionsLock, slugFromName } from './role-rules';
 import type { Actor } from './user-rules';
 
 const COPY = {
@@ -101,5 +101,14 @@ describe('slug from name', () => {
     expect(slugFromName('Operasional klien')).toBe('OPERASIONAL_KLIEN');
     expect(slugFromName('  Tim 2 — Gudang! ')).toBe('TIM_2_GUDANG');
     expect(slugFromName('Café')).toBe('CAFE');
+  });
+});
+
+describe('slug format (core-v2 D50, docs/design/15-copy.md A)', () => {
+  it.each(['FINANCE_2', 'OPS', 'A1', 'finance_2', `F${'X'.repeat(99)}`])('accepts %s', (slug) => expect(isSlugFormatValid(slug)).toBe(true));
+  it.each(['1', '_X', 'X', '', '2024_KEUANGAN', 'FIN-2', `F${'X'.repeat(100)}`])('refuses %s', (slug) => expect(isSlugFormatValid(slug)).toBe(false));
+  it('lets slugFromName suggest a slug that may not fit, for a name starting with a digit', () => {
+    expect(slugFromName('2024 Keuangan')).toBe('2024_KEUANGAN');
+    expect(isSlugFormatValid(slugFromName('Keuangan 2'))).toBe(true);
   });
 });

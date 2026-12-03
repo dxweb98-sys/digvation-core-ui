@@ -86,6 +86,13 @@ export function groupPermissions(catalog: readonly PermissionItem[]) {
   );
 }
 
+/** The slug format CORE accepts (core-v2 D50), checked on the upper-cased value. */
+export const SLUG_FORMAT = /^[A-Z][A-Z0-9_]{1,99}$/;
+
+export function isSlugFormatValid(slug: string) {
+  return SLUG_FORMAT.test(slug.trim().toUpperCase());
+}
+
 /** "Buat role": the slug the name suggests — capitals, digits and underscores. */
 export function slugFromName(name: string) {
   return name

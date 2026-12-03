@@ -11,7 +11,7 @@ export function isAuditEvent(value: string): value is AuditEvent {
 }
 
 const SUCCESS = new Set<string>(['ROLE_CREATED', 'ROLE_REACTIVATED', 'USER_REACTIVATED', 'INVITATION_CREATED', 'INVITATION_ACCEPTED']);
-const WARNING = new Set<string>(['ROLE_DEACTIVATED', 'USER_DEACTIVATED', 'INVITATION_REVOKED', 'SUPER_ADMIN_ASSIGNED']);
+const WARNING = new Set<string>(['ROLE_DEACTIVATED', 'USER_DEACTIVATED', 'INVITATION_REVOKED', 'SUPER_ADMIN_ASSIGNED', 'SUPER_ADMIN_SEEDED']);
 
 /** Badge tone: success for created/activated/accepted, warning for deactivated/revoked/Super Admin, danger for the delivery failure. */
 export function auditBadgeVariant(event: string): BadgeVariant {

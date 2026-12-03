@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { envelope, failure, mockFetch, type RecordedCall } from '../../../test/fetch-mock';
 import { renderApp } from '../../../test/render-app';
 import { openFilter } from '../../../test/table';
+import { setDisplayLocale } from '../../../shared/format/locale';
 import { RolesPage } from './roles-page';
 
 const role = (slug: string, name: string, permissions: string[], extra: Record<string, unknown> = {}) => ({
@@ -230,6 +231,74 @@ describe('create role', () => {
     await waitFor(() => expect(slug).toHaveAttribute('aria-invalid', 'true'));
     expect(slug).toHaveAccessibleDescription('Slug ini sudah dipakai role lain.');
     await waitFor(() => expect(slug).toHaveFocus());
+  });
+
+  it.each(['1', '_X', 'X'])('refuses the slug %s before sending, under the field, and keeps the dialog open', async (value) => {
+    const { calls } = serve(ADMIN);
+    renderApp(<RolesPage />);
+    const dialog = await openCreate();
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Nama role' }), { target: { value: 'Keuangan' } });
+    const slug = dialog.getByRole('textbox', { name: 'Slug' });
+    fireEvent.change(slug, { target: { value } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Buat role' }));
+
+    await waitFor(() => expect(slug).toHaveAccessibleDescription('Slug harus diawali huruf dan paling sedikit 2 karakter, misalnya FINANCE_2.'));
+    expect(slug).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+  });
+
+  it('sends a slug in the format, upper-cased', async () => {
+    const { calls } = serve(ADMIN, () => envelope({ ...ROLES[3], slug: 'FINANCE_2' }, 201));
+    renderApp(<RolesPage />);
+    const dialog = await openCreate();
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Nama role' }), { target: { value: 'Keuangan' } });
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Slug' }), { target: { value: 'finance_2' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Buat role' }));
+    await waitFor(() => expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({ slug: 'FINANCE_2' }));
+  });
+
+  it('shows the format error for a suggested slug only after trying to save', async () => {
+    serve(ADMIN);
+    renderApp(<RolesPage />);
+    const dialog = await openCreate();
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Nama role' }), { target: { value: '2024 Keuangan' } });
+    const slug = dialog.getByRole('textbox', { name: 'Slug' });
+    expect(slug).toHaveValue('2024_KEUANGAN');
+    expect(slug).not.toHaveAttribute('aria-invalid', 'true');
+    expect(dialog.getByText('Huruf besar, angka, dan garis bawah, diawali huruf. Tidak bisa diubah setelah role dibuat.')).toBeInTheDocument();
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Buat role' }));
+    await waitFor(() => expect(slug).toHaveAccessibleDescription('Slug harus diawali huruf dan paling sedikit 2 karakter, misalnya FINANCE_2.'));
+  });
+
+  it('maps a server VALIDATION_ERROR on slug to the field', async () => {
+    serve(ADMIN, () => failure(400, 'VALIDATION_ERROR', [{ field: 'slug', reason: 'pattern', message: 'slug must match' }]));
+    renderApp(<RolesPage />);
+    const dialog = await openCreate();
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Nama role' }), { target: { value: 'Keuangan' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Buat role' }));
+
+    const slug = dialog.getByRole('textbox', { name: 'Slug' });
+    await waitFor(() => expect(slug).toHaveAccessibleDescription('Slug harus diawali huruf dan paling sedikit 2 karakter, misalnya FINANCE_2.'));
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(slug).toHaveFocus());
+  });
+
+  it('words the slug hint and format error in English', async () => {
+    setDisplayLocale('en-US');
+    try {
+      serve(ADMIN);
+      renderApp(<RolesPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Create role' }));
+      const dialog = within(await screen.findByRole('dialog'));
+      expect(dialog.getByText('Capital letters, digits, and underscores, starting with a letter. Can’t be changed after the role is created.')).toBeInTheDocument();
+      fireEvent.change(dialog.getByRole('textbox', { name: 'Role name' }), { target: { value: '1' } });
+      fireEvent.click(dialog.getByRole('button', { name: 'Create role' }));
+      expect(await dialog.findByText('A slug starts with a letter and has at least 2 characters, for example FINANCE_2.')).toBeInTheDocument();
+    } finally {
+      setDisplayLocale('id-ID');
+    }
   });
 
   it('explains that permissions come later without roles.permissions.manage', async () => {

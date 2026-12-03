@@ -48,6 +48,7 @@ const ENTRIES = {
   INVITATION_REVOKED: entry('INVITATION_REVOKED', { target_type: 'invitation', target_id: INVITE }),
   INVITATION_REVOKED_DELIVERY_FAILURE: entry('INVITATION_REVOKED_DELIVERY_FAILURE', { target_type: 'invitation', target_id: INVITE }),
   SUPER_ADMIN_ASSIGNED: entry('SUPER_ADMIN_ASSIGNED', { actor_user_id: null, metadata: { source: 'bootstrap' } }),
+  SUPER_ADMIN_SEEDED: entry('SUPER_ADMIN_SEEDED', { actor_user_id: null, target_label: 'Dicky Darmawan' }),
   AUTHORIZATION_CATALOG_SYNCED: entry('AUTHORIZATION_CATALOG_SYNCED', {
     actor_user_id: null,
     target_type: 'authorization_catalog',
@@ -136,7 +137,7 @@ describe('audit rules', () => {
     expect(auditBadgeVariant('AUTHORIZATION_CATALOG_SYNCED')).toBe('default');
     for (const event of ['ROLE_CREATED', 'ROLE_REACTIVATED', 'USER_REACTIVATED', 'INVITATION_CREATED', 'INVITATION_ACCEPTED'])
       expect(auditBadgeVariant(event)).toBe('success');
-    for (const event of ['ROLE_DEACTIVATED', 'USER_DEACTIVATED', 'INVITATION_REVOKED', 'SUPER_ADMIN_ASSIGNED'])
+    for (const event of ['ROLE_DEACTIVATED', 'USER_DEACTIVATED', 'INVITATION_REVOKED', 'SUPER_ADMIN_ASSIGNED', 'SUPER_ADMIN_SEEDED'])
       expect(auditBadgeVariant(event)).toBe('warning');
     expect(auditBadgeVariant('INVITATION_REVOKED_DELIVERY_FAILURE')).toBe('danger');
     expect(auditBadgeVariant('SOMETHING_NEW')).toBe('default');
@@ -214,7 +215,7 @@ describe('access audit list', () => {
     expect(query.get('page')).toBe('1');
     expect([...query.keys()].sort()).toEqual(['limit', 'page']);
 
-    expect(screen.getByText('15 catatan')).toBeInTheDocument();
+    expect(screen.getByText('16 catatan')).toBeInTheDocument();
     expect(await rows.findByText('Admin, OPS → Admin, Keuangan')).toBeInTheDocument();
     expect(rows.getByText('+1 izin, −1 izin')).toBeInTheDocument();
     expect(rows.getByText('1 izin')).toBeInTheDocument();
@@ -223,8 +224,8 @@ describe('access audit list', () => {
     expect(rows.getByText('Email undangan gagal terkirim')).toBeInTheDocument();
     expect(rows.getByText('Penyiapan awal')).toBeInTheDocument();
     expect(rows.getByText('3 izin baru, 3 role baru')).toBeInTheDocument();
-    expect(rows.getAllByText('Sistem')).toHaveLength(3);
-    for (const label of ['Izin role diubah', 'Role dibuat', 'Role diubah', 'Role dinonaktifkan', 'Role diaktifkan lagi', 'Pengguna dinonaktifkan', 'Pengguna diaktifkan lagi', 'Undangan dibuat', 'Undangan dikirim ulang', 'Undangan diterima', 'Undangan dicabut', 'Undangan batal: email gagal terkirim', 'Super Admin diberikan', 'Katalog izin disinkronkan'])
+    expect(rows.getAllByText('Sistem')).toHaveLength(4);
+    for (const label of ['Izin role diubah', 'Role dibuat', 'Role diubah', 'Role dinonaktifkan', 'Role diaktifkan lagi', 'Pengguna dinonaktifkan', 'Pengguna diaktifkan lagi', 'Undangan dibuat', 'Undangan dikirim ulang', 'Undangan diterima', 'Undangan dicabut', 'Undangan batal: email gagal terkirim', 'Super Admin diberikan', 'Super Admin awal dibuat', 'Katalog izin disinkronkan'])
       expect(rows.getByText(label)).toBeInTheDocument();
   });
 
@@ -332,6 +333,35 @@ describe('names', () => {
   });
 });
 
+describe('seeded Super Admin (core-v2 D51, docs/design/15-copy.md B)', () => {
+  afterEach(() => setDisplayLocale('id-ID'));
+
+  it.each([
+    ['id-ID', 'Super Admin awal dibuat', 'Kejadian', 'Super Admin diberikan', 'Sistem', 'Target'],
+    ['en-US', 'Initial Super Admin created', 'Event', 'Super Admin granted', 'System', 'Target'],
+  ] as const)('labels it in %s: row, filter option after SUPER_ADMIN_ASSIGNED, detail', async (locale, label, filter, before, system, target) => {
+    setDisplayLocale(locale);
+    serve({ items: [ENTRIES.SUPER_ADMIN_SEEDED] });
+    renderApp(<AuditPage />);
+    const rows = await table();
+    expect(await rows.findByText(label)).toBeInTheDocument();
+    expect(rows.queryByText('SUPER_ADMIN_SEEDED')).not.toBeInTheDocument();
+
+    openFilter(filter);
+    const options = (await screen.findAllByRole('option')).map((option) => option.textContent);
+    expect(options[options.indexOf(before) + 1]).toBe(label);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+    fireEvent.click(rows.getAllByRole('button').find((button) => button.getAttribute('aria-label')?.endsWith(label))!);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('heading', { name: label })).toBeInTheDocument();
+    const detail = detailRows(dialog);
+    expect(detail[0][1]).toContain(system);
+    expect(detail[1][0]).toBe(target);
+    expect(detail[1][1]).toContain('Dicky Darmawan');
+  });
+});
+
 describe('labels (core-v2 D49)', () => {
   const labelled = entry('USER_ROLES_UPDATED', {
     actor_label: 'Rina Kusuma',
@@ -408,6 +438,7 @@ describe('detail', () => {
       ['Catatan', 'Email undangan tidak bisa dikirim, jadi undangan langsung dibatalkan. Periksa alamat email, lalu undang lagi.'],
     ],
     SUPER_ADMIN_ASSIGNED: [['Sumber', 'Penyiapan awal']],
+    SUPER_ADMIN_SEEDED: [],
     AUTHORIZATION_CATALOG_SYNCED: [
       ['Izin baru', 'Lihat pengguna users.readLihat role roles.readLihat klien clients.read'],
       ['Role baru', 'SUPER_ADMINAdminOPS'],
@@ -467,7 +498,7 @@ describe('states', () => {
     expect(screen.getAllByText('Ubah filter atau rentang waktu.').length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText('Hapus filter', { selector: 'button, button *' })[0]);
     await waitFor(() => expect(lastAuditQuery(calls).has('event')).toBe(false));
-    expect(await screen.findByText('15 catatan')).toBeInTheDocument();
+    expect(await screen.findByText('16 catatan')).toBeInTheDocument();
   });
 
   it.each([
