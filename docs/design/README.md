@@ -33,6 +33,7 @@ This folder holds the product owner's approved designs. Each screen is built to 
 | `12-copy.md` | New and changed texts of design 12 | 2026-12-03 |
 | `13-history-audit-labels.html` | Status history and audit labels for core-v2 v1.28 unit C: the client page "Riwayat status" section (client, brand and legal entity events, type filter, paging) and audit actor and target names from the stored labels | 2026-12-03 |
 | `13-copy.md` | New and changed texts of design 13 | 2026-12-03 |
+| `14-copy.md` | Copy pass after designs 01–13: EN singular and plural counts, texts no table listed, and the generic error messages in ID and EN for the codes core-v2 throws | 2026-12-03 |
 | `01-06-copy.md` | Every ID and EN text of designs 01–06 (copy revision 2026-12-02); the copy authority for those screens | 2026-12-02 |
 | `07-08-copy.md` | Every ID and EN text of designs 07 and 08, including toasts and dialogs no board shows; the copy authority for both | 2026-11-26 |
 | `digvation-mark.svg` | Digvation logo mark (`fill="currentColor"`) | 2026-11-24 |
