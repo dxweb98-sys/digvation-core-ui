@@ -6,6 +6,8 @@ export const clientKeys = {
   all: ['clients'] as const,
   list: (query?: Query) => ['clients', 'list', query ?? {}] as const,
   detail: (clientId: string) => ['clients', 'detail', clientId] as const,
+  /** Under the detail key, so every change that refreshes the client also refreshes its history. */
+  history: (clientId: string, query: Query) => ['clients', 'detail', clientId, 'history', query] as const,
   brand: (clientId: string, brandId: string) => ['clients', 'detail', clientId, 'brand', brandId] as const,
   businessTypes: ['business-types', 'active'] as const,
 };
@@ -47,5 +49,14 @@ export function useActiveBusinessTypes(enabled: boolean) {
     queryFn: async () => (await clientsApi.activeBusinessTypes()).items,
     enabled,
     staleTime: 5 * 60_000,
+  });
+}
+
+/** The status history of the client page (docs/design/13, section A): its own query, so it loads and fails on its own. */
+export function useClientHistory(clientId: string, query: Query) {
+  return useQuery({
+    queryKey: clientKeys.history(clientId, query),
+    queryFn: () => clientsApi.lifecycleEvents(clientId, query),
+    placeholderData: keepPreviousData,
   });
 }

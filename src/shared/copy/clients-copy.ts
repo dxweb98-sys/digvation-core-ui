@@ -1,6 +1,6 @@
 import { COMMON_COPY } from './common-copy';
 import { useDisplayLocale } from '../format/locale';
-import type { BillTo, ClientStatus, Recipients, ResolvedContact } from '../../features/clients/clients-api';
+import type { BillTo, ClientStatus, LifecycleResourceType, Recipients, ResolvedContact } from '../../features/clients/clients-api';
 import type { ContactFlag } from '../../features/clients/client-rules';
 
 type Pair = [string, string];
@@ -46,6 +46,20 @@ const id = {
   notSet: 'Belum diisi', // cl.none
 
   statusSince: (at: string) => `Status sejak ${at}`, // cl.since
+  history: {
+    title: 'Riwayat status', // cl.histT
+    type: 'Jenis', // cl.hType
+    allTypes: 'Semua jenis', // cl.hAll
+    types: { client: 'Klien', brand: 'Brand', legal_entity: 'Badan hukum' } as Record<LifecycleResourceType, string>, // cl.hTypes.*
+    columns: { when: 'Waktu', item: 'Data', change: 'Perubahan', reason: 'Alasan', by: 'Oleh' }, // cl.hWhen, cl.hItem, cl.hChange, cl.hReason, cl.hBy
+    created: 'Dibuat', // cl.hCreated
+    system: (source: string) => `Sistem · ${source}`, // cl.hSys
+    count: (n: number) => `${n} perubahan`, // cl.hCount
+    empty: ['Belum ada perubahan status', 'Perubahan status klien, brand, dan badan hukum akan tercatat di sini.'] as Pair, // cl.hEmptyT, cl.hEmptyB
+    noMatch: ['Tidak ada perubahan untuk jenis ini', 'Pilih jenis lain, atau tampilkan semua jenis.'] as Pair, // cl.hNoneT, cl.hNoneB
+    clear: 'Hapus filter', // cl.hClear
+    failed: ['Riwayat belum bisa dimuat', 'Muat ulang halaman. Data klien lainnya tetap bisa dipakai.'] as Pair, // cl.hErrT, cl.hErrB
+  },
   changeStatus: 'Ubah status', // cl.changeStatus
   edit: 'Ubah data', // cl.edit
   banners: {
@@ -202,6 +216,20 @@ const en: ClientsCopy = {
   notSet: 'Not set',
 
   statusSince: (at) => `Status since ${at}`,
+  history: {
+    title: 'Status history',
+    type: 'Type',
+    allTypes: 'All types',
+    types: { client: 'Client', brand: 'Brand', legal_entity: 'Legal entity' },
+    columns: { when: 'Time', item: 'Record', change: 'Change', reason: 'Reason', by: 'By' },
+    created: 'Created',
+    system: (source) => `System · ${source}`,
+    count: (n) => (n === 1 ? '1 change' : `${n} changes`),
+    empty: ['No status changes yet', 'Status changes of the client, its brands, and its legal entities are recorded here.'],
+    noMatch: ['No changes of this type', 'Choose another type, or show all types.'],
+    clear: 'Clear filters',
+    failed: ['The history can’t be loaded', 'Reload the page. The rest of the client data still works.'],
+  },
   changeStatus: 'Change status',
   edit: 'Edit details',
   banners: {

@@ -636,3 +636,65 @@
   background: transparent;
   color: var(--color-text-muted);
 }
+
+/* Status history on the client page: docs/design/13-history-audit-labels.html, section A (boards K40–K46). */
+.clients-history {
+  min-width: 0;
+}
+
+.history-pad {
+  padding: 16px;
+}
+
+.history-meta {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.history-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-change-visual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.history-reason {
+  display: block;
+  max-width: 280px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.history-card-only {
+  display: none;
+}
+
+/* Phone card: name and type, the change, the reason, then "By · time" (board K45). */
+.clients-history-table [data-ds-component='data-table'] > .sm\:hidden .history-card-only {
+  display: inline;
+}
+
+.clients-history-table [data-ds-component='data-table'] > .sm\:hidden .history-table-only {
+  display: none;
+}
+
+.clients-history-table [data-ds-component='data-table'] > .sm\:hidden > * > div:last-child {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clients-history-table [data-ds-component='data-table'] > .sm\:hidden > * > div:last-child > div > span:first-child {
+  display: none;
+}
+
+.clients-history-table [data-ds-component='data-table'] > .sm\:hidden .history-reason {
+  max-width: none;
+  font-weight: 400;
+}

@@ -535,6 +535,26 @@ export interface paths {
         patch: operations["LegalEntityController.transition"];
         trace?: never;
     };
+    "/clients/{clientId}/lifecycle-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the status history of a client
+         * @description The lifecycle events of the client, its brands and its businesses' legal entities, newest first (D42). Business type events are global and are not listed.
+         */
+        get: operations["ClientController.lifecycleEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clients/{clientId}/status": {
         parameters: {
             query?: never;
@@ -948,6 +968,16 @@ export interface components {
             /** @example user */
             target_type: string;
             target_id?: string | null;
+            /**
+             * @description The actor's fullname (its email when empty) at the moment of the event; null without an actor and on entries written before v1.28 (D49).
+             * @example Dewi Lestari
+             */
+            actor_label?: string | null;
+            /**
+             * @description The target's label at the moment of the event: a user's fullname or email, a role's name, an invitation's email; null for the catalog and on entries written before v1.28 (D49).
+             * @example Operations
+             */
+            target_label?: string | null;
             /** @description Event-specific details, for example role_slugs, previous_role_slugs, permission_slugs or reason. */
             metadata?: {
                 [key: string]: unknown;
@@ -1391,6 +1421,33 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        ClientLifecycleEventDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            resource_type: "client" | "brand" | "legal_entity";
+            /** Format: uuid */
+            resource_id: string;
+            /**
+             * @description Read from the current record: the client full_name, the brand name or the legal_name; null when the record has none.
+             * @example Kopi Nusantara
+             */
+            resource_label?: string | null;
+            /** @example DRAFT */
+            previous_status?: string | null;
+            /** @example ACTIVE */
+            next_status: string;
+            /** @example Contract signed */
+            reason: string;
+            /**
+             * @description As stored: user, cli:…, job:… or dev-seed.
+             * @example user
+             */
+            source: string;
+            changed_by?: components["schemas"]["LifecycleEventActorDto"] | null;
+            /** Format: date-time */
+            created_at: string;
+        };
         ClientLifecycleResponseDto: {
             /** @example Client created successfully */
             message: string;
@@ -1699,6 +1756,12 @@ export interface components {
              * @example The entity was dissolved; the brands moved to PT Nova Retail
              */
             reason: string;
+        };
+        LifecycleEventActorDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Dewi Lestari */
+            fullname: string;
         };
         LoginDto: {
             /**
@@ -4560,6 +4623,73 @@ export interface operations {
             };
             /** @description Request conflicts with the current resource state. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+        };
+    };
+    "ClientController.lifecycleEvents": {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                resource_type?: "client" | "brand" | "legal_entity";
+            };
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page retrieved successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccessEnvelopeDto"] & {
+                        data?: {
+                            items: components["schemas"]["ClientLifecycleEventDto"][];
+                            pagination: components["schemas"]["PaginationDto"];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request or validation failure. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Authentication failed or the session is invalid. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Authenticated but not allowed to perform this operation. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelopeDto"];
+                };
+            };
+            /** @description Requested resource was not found. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

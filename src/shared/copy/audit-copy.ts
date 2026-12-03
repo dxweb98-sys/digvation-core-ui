@@ -116,7 +116,7 @@ const id = {
   },
   acceptedNote: 'Akun dibuat dari undangan. Penerima belum punya role sampai admin memberikannya.', // au.acceptedNote
   deliveryNote: 'Email undangan tidak bisa dikirim, jadi undangan langsung dibatalkan. Periksa alamat email, lalu undang lagi.', // au.deliveryNote
-  noNames: 'Nama pengguna tidak ditampilkan karena Anda tidak punya izin melihat pengguna.', // au.noNames
+  noNames: 'Catatan lama menampilkan ID pengguna, bukan nama, karena Anda tidak punya izin melihat pengguna.', // au.noNames
   empty: ['Belum ada catatan', 'Perubahan role, izin, pengguna, dan undangan akan tercatat di sini.'] as Pair, // au.emptyT, au.emptyB
   noMatch: ['Tidak ada catatan yang cocok', 'Ubah filter atau rentang waktu.'] as Pair, // au.noneT, au.noneB
   clearFilters: 'Hapus filter', // au.clear
@@ -177,7 +177,7 @@ const en: AuditCopy = {
   },
   acceptedNote: 'The account was created from the invitation. It has no role until an admin gives one.',
   deliveryNote: 'The invitation email couldn’t be sent, so the invitation was cancelled right away. Check the email address, then invite again.',
-  noNames: 'User names are hidden because you can’t view users.',
+  noNames: 'Older entries show user IDs instead of names, because you can’t view users.',
   empty: ['No entries yet', 'Changes to roles, permissions, users, and invitations are recorded here.'],
   noMatch: ['No matching entries', 'Change the filters or the time range.'],
   clearFilters: 'Clear filters',

@@ -16,11 +16,14 @@ export function ShortId({ id, copy }: { id: string; copy: AuditCopy }) {
 /** Actor name, its id head, or "Sistem" for an entry CORE wrote itself. */
 export function AuditActor({ item, names, copy }: { item: AuditItem; names: AuditNames; copy: AuditCopy }) {
   if (!item.actor_user_id) return <span className="audit-muted">{copy.system}</span>;
+  // The name at the time of the event (D49); older entries have none and keep the lookup.
+  if (item.actor_label) return <>{item.actor_label}</>;
   return <>{names.user(item.actor_user_id) ?? <ShortId id={item.actor_user_id} copy={copy} />}</>;
 }
 
 export function AuditTarget({ item, names, copy }: { item: AuditItem; names: AuditNames; copy: AuditCopy }) {
   if (!item.target_id) return <span className="audit-muted">—</span>;
+  if (item.target_label) return <>{item.target_label}</>;
   return <>{names.target(item) ?? <ShortId id={item.target_id} copy={copy} />}</>;
 }
 

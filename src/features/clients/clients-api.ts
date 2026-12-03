@@ -17,6 +17,9 @@ export type ResolvedContact = Dto<'ResolvedContactDto'>;
 export type BusinessType = Dto<'BusinessTypeDto'>;
 /** A row of GET /business-types: the type with the number of brands that use it (D48). */
 export type BusinessTypeListItem = Dto<'BusinessTypeListItemDto'>;
+/** A status change of the client, one of its brands or legal entities (D42). */
+export type LifecycleEvent = Dto<'ClientLifecycleEventDto'>;
+export type LifecycleResourceType = LifecycleEvent['resource_type'];
 
 export const clientsApi = {
   list: (query: Query) => api.list<ClientListItem>('/clients', query),
@@ -28,6 +31,9 @@ export const clientsApi = {
     api.patch<Dto<'ClientLifecycleResponseDto'>>(`/clients/${seg(clientId)}/status`, body),
   brand: (clientId: string, brandId: string) =>
     api.get<BrandDetail>(`/clients/${seg(clientId)}/brands/${seg(brandId)}`),
+  /** `page`, `limit` and `resource_type` (none for every type); newest first. */
+  lifecycleEvents: (clientId: string, query: Query) =>
+    api.list<LifecycleEvent>(`/clients/${seg(clientId)}/lifecycle-events`, query),
   activeBusinessTypes: () => api.get<Dto<'BusinessTypeActiveListDto'>>('/business-types/active'),
 };
 

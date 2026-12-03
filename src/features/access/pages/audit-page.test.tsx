@@ -5,6 +5,7 @@ import { renderApp } from '../../../test/render-app';
 import { openFilter } from '../../../test/table';
 import { AUDIT_EVENTS } from '../../../shared/copy/audit-copy';
 import { auditBadgeVariant, permissionChanges, rangeStart, roleChanges } from '../audit-rules';
+import { setDisplayLocale } from '../../../shared/format/locale';
 import { AuditPage } from './audit-page';
 
 const ACTOR = 'a1b2c3d4-0000-4000-8000-000000000001';
@@ -283,7 +284,7 @@ describe('names', () => {
     expect(paths.filter((path) => path === `/users/${SARI}`)).toHaveLength(1);
     expect(paths.filter((path) => path === `/roles/${ROLE}`)).toHaveLength(1);
     expect(paths.filter((path) => path === `/invitations/${INVITE}`)).toHaveLength(1);
-    expect(screen.queryByText(/Nama pengguna tidak ditampilkan/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Catatan lama menampilkan ID pengguna/)).not.toBeInTheDocument();
   });
 
   it('shows id heads and the info line without the read permissions', async () => {
@@ -291,7 +292,7 @@ describe('names', () => {
     renderApp(<AuditPage />);
     const rows = await table();
 
-    expect(await screen.findByText('Nama pengguna tidak ditampilkan karena Anda tidak punya izin melihat pengguna.')).toBeInTheDocument();
+    expect(await screen.findByText('Catatan lama menampilkan ID pengguna, bukan nama, karena Anda tidak punya izin melihat pengguna.')).toBeInTheDocument();
     expect((await rows.findAllByText('a1b2c3d4…')).length).toBeGreaterThan(0);
     expect(rows.getAllByText('c0ffee00…').length).toBeGreaterThan(0);
     expect(rows.getAllByText('d00dfeed…').length).toBeGreaterThan(0);
@@ -328,6 +329,55 @@ describe('names', () => {
     const dialog = await openEntry('Super Admin diberikan');
     expect(dialog.getByText('Sistem')).toBeInTheDocument();
     expect(dialog.getByText('Dicatat otomatis oleh CORE, bukan oleh pengguna.')).toBeInTheDocument();
+  });
+});
+
+describe('labels (core-v2 D49)', () => {
+  const labelled = entry('USER_ROLES_UPDATED', {
+    actor_label: 'Rina Kusuma',
+    target_label: 'Bagus Pratama',
+    metadata: { previous_role_slugs: ['ADMIN'], role_slugs: ['ADMIN', 'FINANCE'] },
+  });
+
+  it.each([
+    ['with users.read', undefined],
+    ['without users.read', ['authorization.audit.read']],
+  ])('shows the labels without a lookup %s, in the cells and the detail', async (_name, permissions) => {
+    const { calls } = serve({ items: [labelled], ...(permissions ? { permissions } : {}) });
+    renderApp(<AuditPage />);
+    const rows = await table();
+
+    expect((await rows.findAllByText('Rina Kusuma')).length).toBeGreaterThan(0);
+    expect(rows.getAllByText('Bagus Pratama').length).toBeGreaterThan(0);
+    const dialog = await openEntry('Role pengguna diubah');
+    const detail = Object.fromEntries(detailRows(dialog));
+    expect(detail.Pelaku).toBe('Rina Kusuma');
+    expect(detail.Target).toContain('Bagus Pratama');
+    const paths = calls.map((call) => new URL(call.url).pathname);
+    expect(paths.some((path) => path.startsWith('/users/'))).toBe(false);
+  });
+
+  it('keeps the lookup for an older row whose labels are null', async () => {
+    const { calls } = serve({ items: [{ ...ENTRIES.USER_ROLES_UPDATED, actor_label: null, target_label: null }] });
+    renderApp(<AuditPage />);
+    const rows = await table();
+
+    expect((await rows.findAllByText('Dicky Darmawan')).length).toBeGreaterThan(0);
+    expect((await rows.findAllByText('Sari Wulandari')).length).toBeGreaterThan(0);
+    const paths = calls.map((call) => new URL(call.url).pathname);
+    expect(paths).toContain(`/users/${ACTOR}`);
+    expect(paths).toContain(`/users/${SARI}`);
+  });
+
+  it('shows the new au.noNames text in English', async () => {
+    setDisplayLocale('en-US');
+    try {
+      serve({ items: [labelled], permissions: ['authorization.audit.read'] });
+      renderApp(<AuditPage />);
+      expect(await screen.findByText('Older entries show user IDs instead of names, because you can’t view users.')).toBeInTheDocument();
+    } finally {
+      setDisplayLocale('id-ID');
+    }
   });
 });
 

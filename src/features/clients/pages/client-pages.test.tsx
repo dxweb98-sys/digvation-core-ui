@@ -45,6 +45,8 @@ function serve({ permissions = ['*'], items = CLIENTS, details = {} }: Serve = {
       );
       return envelope({ items: shown, pagination: { page: 1, limit: 20, total: shown.length, total_pages: 1 } });
     }
+    if (/^\/clients\/[^/]+\/lifecycle-events$/.test(path))
+      return envelope({ items: [], pagination: { page: 1, limit: 20, total: 0, total_pages: 1 } });
     const brand = /^\/clients\/([^/]+)\/brands\/([^/]+)$/.exec(path);
     if (brand) {
       const owner = details[brand[1]];

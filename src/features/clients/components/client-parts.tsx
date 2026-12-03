@@ -19,6 +19,13 @@ export function ClientStatusPill({ status }: { status: ClientStatus }) {
   return <DBadge variant={STATUS_VARIANTS[status]}>{copy.status[status]}</DBadge>;
 }
 
+/** A status as recorded in the history (docs/design/13): the 07 labels and colours; an unknown value shows as stored. */
+export function HistoryStatusPill({ status }: { status: string }) {
+  const copy = useClientsCopy();
+  const known = status in STATUS_VARIANTS ? (status as ClientStatus) : null;
+  return <DBadge variant={known ? STATUS_VARIANTS[known] : 'default'}>{known ? copy.status[known] : status}</DBadge>;
+}
+
 /** Brand and legal entity status: ACTIVE or ARCHIVED. */
 export function RecordStatusPill({ status }: { status: 'ACTIVE' | 'ARCHIVED' }) {
   const copy = useClientsCopy();

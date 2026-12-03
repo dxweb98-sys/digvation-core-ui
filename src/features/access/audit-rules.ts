@@ -77,8 +77,9 @@ export function auditNameIds(items: readonly AuditItem[]) {
   const roles = new Set<string>();
   const invitations = new Set<string>();
   for (const item of items) {
-    if (item.actor_user_id) users.add(item.actor_user_id);
-    if (!item.target_id) continue;
+    // A row with a label (D49) needs no lookup for that side.
+    if (item.actor_user_id && !item.actor_label) users.add(item.actor_user_id);
+    if (!item.target_id || item.target_label) continue;
     if (item.target_type === 'user') users.add(item.target_id);
     else if (item.target_type === 'role') roles.add(item.target_id);
     else if (item.target_type === 'invitation') invitations.add(item.target_id);

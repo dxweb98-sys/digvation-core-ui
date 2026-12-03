@@ -15,6 +15,7 @@ import { useClientsCopy } from '../../../shared/copy/clients-copy';
 import { useClient } from '../clients-queries';
 import { CardHeading, ClientStatusPill, InfoCard, InfoRow } from '../components/client-parts';
 import { ClientPageState } from '../components/client-page-state';
+import { ClientHistory } from '../components/client-history';
 import { ClientStatusDialog } from '../components/client-status-dialog';
 import { EditClientDialog } from '../components/edit-client-dialog';
 import { BusinessDialog } from '../components/manage/business-dialogs';
@@ -153,6 +154,7 @@ function ClientDetailView({ detail }: { detail: ClientDetail }) {
           </InfoCard>
         </aside>
       </div>
+      <ClientHistory clientId={client.id} />
 
       <EditClientDialog client={editing ? client : null} onClose={() => setEditing(false)} />
       <ClientStatusDialog client={changingStatus ? client : null} onClose={() => setChangingStatus(false)} />
